@@ -4,6 +4,8 @@
 
 Hack Uttar Pradesh · ODOP & Cultural Heritage Tech
 
+[Watch the two-minute walkthrough](https://tanvi958.github.io/Kaanch/KAANCH-demo.mp4) · [MP4 in this repository](KAANCH-demo.mp4)
+
 A shopper can start with a photo and end with a custom stack a workshop can assemble. A maker can update piece counts in Hindi and check which colours customers ordered. The pilot question is whether a shared design reduces the messages needed to agree on a size, colour sequence and price.
 
 ## Try the demo

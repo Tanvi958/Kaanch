@@ -180,9 +180,11 @@ async function upload(f) {
   }
 }
 function match() {
-  let target = palette[choice] || [0, 0, 0],
-    rank = (i) =>
-      dist(rgb(colors[i]), mode ? target.map((v) => 255 - v) : target);
+  // Preserve hue in deep fabric shadows while retaining some brightness information.
+  const balance = (v) => v.map(x => x * (0.25 + 0.75 * 220 / Math.max(32, ...v)));
+  const shade = balance(palette[choice] || [0, 0, 0]);
+  const target = mode ? shade.map(v => 255 - v) : shade;
+  const rank = i => dist(balance(rgb(colors[i])), target);
   let ids = colors
     .map((_, i) => i)
     .filter((i) => available(preset(i)) && price(preset(i)) <= budget)

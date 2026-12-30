@@ -1,151 +1,418 @@
-const $=id=>document.getElementById(id), page=$('page')
-const colors=['#b40c23','#087153','#e47595','#153c9a','#dfa127','#802275'],names=['Gulnaar','Panna','Gulabi','Neelam','Sunehri','Jamuni'],tones=['Ruby','Emerald','Rose','Sapphire','Honey','Amethyst'],sizes=['2-2','2-4','2-6','2-8']
-const db=JSON.parse(localStorage.kaanch1||'null')||{stock:sizes.map(()=>colors.map(()=>120)),bag:[],saved:[],orders:[]}
-let size=1,slide=0,choice=0,mode=0,budget=1500,palette=[],photo='',timer,selected=0
-const save=()=>{localStorage.kaanch1=JSON.stringify(db);$('count').textContent='('+db.bag.length+')'}
-function tell(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',3200)}
-const btn=(text,action,cls='')=>`<button class="${cls}" onclick="${action}">${text}</button>`
-const link=(text,to,cls='link')=>`<a class="${cls}" href="#${to}">${text}</a>`
-const row=t=>'<div class="row">'+t+'</div>'
-const title=(k,t)=>`<div class="kicker">${k}</div><h2>${t}</h2>`
-const preset=i=>'6'+String(i).repeat(6)+'7'+String(i).repeat(6)+'6'
-const price=s=>[...s].reduce((a,x)=>a+[36,38,34,40,39,37,79,99][x],0)
-const nameOf=s=>names[colors.findIndex((_,i)=>preset(i)==s)]||'Signature stack'
-const needs=s=>colors.map((_,i)=>s.split(i).length-1)
-function available(s,z=size){return needs(s).every((q,i)=>q<=db.stock[z][i])}
-const sizing=()=>row(sizes.map((s,i)=>btn(s,'size='+i+';render()',i===size?'active':'')).join('')+link('Size guide','size','link small'))
-const tile=i=>`<a aria-label="${names[i]}" class="tile" href="#set${i}" style="--x:${[0,50,100][i%3]}%;--y:${i<3?0:100}%"></a>`
-function heart(s){return btn(db.saved.includes(s)?'♥':'♡',`favorite('${s}')`,'heart').replace('<button','<button aria-label="Save or unsave design"')}
-function favorite(s){db.saved=db.saved.includes(s)?db.saved.filter(x=>x!==s):[s,...db.saved];save();render()}
-function cards(ids){return '<div class="grid">'+ids.map(i=>`<article>${tile(i)}${heart(preset(i))}<h3>${link(names[i],'set'+i,'')}</h3>${tones[i]} · ₹${price(preset(i))}</article>`).join('')+'</div>'}
-const flower='<svg class="flower" viewBox="-110 -110 220 220" fill="none" stroke="#91551e" stroke-width=".45">'+Array.from({length:32},(_,i)=>`<g transform="rotate(${i*11.25})"><path d="M0 0Q-18 59 0 100Q18 59 0 0M0 0Q-12 49 0 84Q12 49 0 0"/><circle cy="91" r="2"/></g>`).join('')+'</svg>'
-function home(){return `<div class="hero"><div class="intro">${flower}<div class="kicker">The Firozabad collection</div>
+const $ = (id) => document.getElementById(id),
+  page = $("page");
+const colors = [
+    "#b40c23",
+    "#087153",
+    "#e47595",
+    "#153c9a",
+    "#dfa127",
+    "#802275",
+  ],
+  names = ["Gulnaar", "Panna", "Gulabi", "Neelam", "Sunehri", "Jamuni"],
+  tones = ["Ruby", "Emerald", "Rose", "Sapphire", "Honey", "Amethyst"],
+  sizes = ["2-2", "2-4", "2-6", "2-8"];
+const db = JSON.parse(localStorage.kaanch1 || "null") || {
+  stock: sizes.map(() => colors.map(() => 120)),
+  bag: [],
+  saved: [],
+  orders: [],
+};
+let size = 1,
+  slide = 0,
+  choice = 0,
+  mode = 0,
+  budget = 1500,
+  palette = [],
+  photo = "",
+  timer,
+  selected = 0;
+const save = () => {
+  localStorage.kaanch1 = JSON.stringify(db);
+  $("count").textContent = "(" + db.bag.length + ")";
+};
+function tell(t) {
+  $("notice").textContent = t;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("notice").textContent = ""), 3200);
+}
+const btn = (text, action, cls = "") =>
+  `<button class="${cls}" onclick="${action}">${text}</button>`;
+const link = (text, to, cls = "link") =>
+  `<a class="${cls}" href="#${to}">${text}</a>`;
+const row = (t) => '<div class="row">' + t + "</div>";
+const title = (k, t) => `<div class="kicker">${k}</div><h2>${t}</h2>`;
+const preset = (i) =>
+  "6" + String(i).repeat(6) + "7" + String(i).repeat(6) + "6";
+const price = (s) =>
+  [...s].reduce((a, x) => a + [36, 38, 34, 40, 39, 37, 79, 99][x], 0);
+const nameOf = (s) =>
+  names[colors.findIndex((_, i) => preset(i) == s)] || "Signature stack";
+const needs = (s) => colors.map((_, i) => s.split(i).length - 1);
+function available(s, z = size) {
+  return needs(s).every((q, i) => q <= db.stock[z][i]);
+}
+const sizing = () =>
+  row(
+    sizes
+      .map((s, i) =>
+        btn(s, "size=" + i + ";render()", i === size ? "active" : ""),
+      )
+      .join("") + link("Size guide", "size", "link small"),
+  );
+const tile = (i) =>
+  `<a aria-label="${names[i]}" class="tile" href="#set${i}" style="--x:${[0, 50, 100][i % 3]}%;--y:${i < 3 ? 0 : 100}%"></a>`;
+function heart(s) {
+  return btn(
+    db.saved.includes(s) ? "♥" : "♡",
+    `favorite('${s}')`,
+    "heart",
+  ).replace("<button", '<button aria-label="Save or unsave design"');
+}
+function favorite(s) {
+  db.saved = db.saved.includes(s)
+    ? db.saved.filter((x) => x !== s)
+    : [s, ...db.saved];
+  save();
+  render();
+}
+function cards(ids) {
+  return (
+    '<div class="grid">' +
+    ids
+      .map(
+        (i) =>
+          `<article>${tile(i)}${heart(preset(i))}<h3>${link(names[i], "set" + i, "")}</h3>${tones[i]} · ₹${price(preset(i))}</article>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+const flower =
+  '<svg class="flower" viewBox="-110 -110 220 220" fill="none" stroke="#91551e" stroke-width=".45">' +
+  Array.from(
+    { length: 32 },
+    (_, i) =>
+      `<g transform="rotate(${i * 11.25})"><path d="M0 0Q-18 59 0 100Q18 59 0 0M0 0Q-12 49 0 84Q12 49 0 0"/><circle cy="91" r="2"/></g>`,
+  ).join("") +
+  "</svg>";
+function home() {
+  return `<div class="hero"><div class="intro">${flower}<div class="kicker">The Firozabad collection</div>
 <h1>Glass bangles,<br><i>your way.</i></h1><p>Match your outfit or design your own stack with the colours of Firozabad’s glass workshops.</p>
-${row(link('<svg class="spark" viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4ZM19 1V9M15 5H23"/></svg> Match my outfit','match','btn solid')+link('Design a stack　→','studio','btn'))}</div>
-<div class="photo ${slide?'tile':''}" style="${slide?'aspect-ratio:auto;--x:'+slide*50+'%;--y:0%':''}"><div class="caption">${link(names[slide]+' ↗','set'+slide,'')}<div>0${slide+1} / 03　 ${btn('←','slide=(slide+2)%3;render()')} ${btn('→','slide=(slide+1)%3;render()')}</div></div></div></div>
-<section><div class="row between"><div>${title('The colour edit','Signature <i>stacks</i>')}</div>${link('View collection →','collection')}</div>${cards([0,1,2])}</section>`}
-function buy(s){return btn(available(s)?'Add to bag · ₹'+price(s):'Unavailable in this size',`db.bag.push({s:'${s}',z:size});save();location.hash='bag'`,'solid').replace('<button','<button '+(available(s)?'':'disabled'))}
-function product(i){let s=preset(i);return `<section class="split"><article>${tile(i)}${heart(s)}</article><div>${title(tones[i]+' · Firozabad',names[i])}<p>12 glass bangles framed by two gold-tone borders and a stone-set centrepiece. One wrist, 15 pieces.</p>Choose your size${sizing()}${row(buy(s)+link('Customise →','studio/'+s,'btn'))}${link('Meet the workshop','craft')}</div></section>`}
+${row(link('<svg class="spark" viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4ZM19 1V9M15 5H23"/></svg> Match my outfit', "match", "btn solid") + link("Design a stack　→", "studio", "btn"))}</div>
+<div class="photo ${slide ? "tile" : ""}" style="${slide ? "aspect-ratio:auto;--x:" + slide * 50 + "%;--y:0%" : ""}"><div class="caption">${link(names[slide] + " ↗", "set" + slide, "")}<div>0${slide + 1} / 03　 ${btn("←", "slide=(slide+2)%3;render()")} ${btn("→", "slide=(slide+1)%3;render()")}</div></div></div></div>
+<section><div class="row between"><div>${title("The colour edit", "Signature <i>stacks</i>")}</div>${link("View collection →", "collection")}</div>${cards([0, 1, 2])}</section>`;
+}
+function buy(s) {
+  return btn(
+    available(s) ? "Add to bag · ₹" + price(s) : "Unavailable in this size",
+    `db.bag.push({s:'${s}',z:size});save();location.hash='bag'`,
+    "solid",
+  ).replace("<button", "<button " + (available(s) ? "" : "disabled"));
+}
+function product(i) {
+  let s = preset(i);
+  return `<section class="split"><article>${tile(i)}${heart(s)}</article><div>${title(tones[i] + " · Firozabad", names[i])}<p>12 glass bangles framed by two gold-tone borders and a stone-set centrepiece. One wrist, 15 pieces.</p>Choose your size${sizing()}${row(buy(s) + link("Customise →", "studio/" + s, "btn"))}${link("Meet the workshop", "craft")}</div></section>`;
+}
 // Fit five colour centres to a downsampled photo, entirely on device.
-function extract(img){
- const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=c.height=80;ctx.drawImage(img,0,0,80,80)
- const px=ctx.getImageData(0,0,80,80).data,all=[]
- for(let i=0;i<px.length;i+=4)if(px[i+3]>128)all.push(Array.from(px.slice(i,i+3)))
- if(!all.length)return []
- let centers=[all[0]],groups
- while(centers.length<5)centers.push(all.reduce((best,x)=>distanceTo(x)>distanceTo(best)?x:best))
- function distanceTo(x){return Math.min(...centers.map(y=>dist(x,y)))}
- for(let n=0;n<9;n++){
- groups=centers.map(()=>[])
- for(let x of all){let ds=centers.map(y=>dist(x,y));groups[ds.indexOf(Math.min(...ds))].push(x)}
- centers=groups.map((g,i)=>g.length?[0,1,2].map(j=>Math.round(g.reduce((a,v)=>a+v[j],0)/g.length)):centers[i])
- }
- return centers.map((v,i)=>[v,groups[i].length*(20+Math.max(...v)-Math.min(...v))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+function extract(img) {
+  const c = document.createElement("canvas"),
+    ctx = c.getContext("2d");
+  c.width = c.height = 80;
+  ctx.drawImage(img, 0, 0, 80, 80);
+  const px = ctx.getImageData(0, 0, 80, 80).data,
+    all = [];
+  for (let i = 0; i < px.length; i += 4)
+    if (px[i + 3] > 128) all.push(Array.from(px.slice(i, i + 3)));
+  if (!all.length) return [];
+  let centers = [all[0]],
+    groups;
+  while (centers.length < 5)
+    centers.push(
+      all.reduce((best, x) => (distanceTo(x) > distanceTo(best) ? x : best)),
+    );
+  function distanceTo(x) {
+    return Math.min(...centers.map((y) => dist(x, y)));
+  }
+  for (let n = 0; n < 9; n++) {
+    groups = centers.map(() => []);
+    for (let x of all) {
+      let ds = centers.map((y) => dist(x, y));
+      groups[ds.indexOf(Math.min(...ds))].push(x);
+    }
+    centers = groups.map((g, i) =>
+      g.length
+        ? [0, 1, 2].map((j) =>
+            Math.round(g.reduce((a, v) => a + v[j], 0) / g.length),
+          )
+        : centers[i],
+    );
+  }
+  return centers
+    .map((v, i) => [
+      v,
+      groups[i].length * (20 + Math.max(...v) - Math.min(...v)),
+    ])
+    .filter((x) => x[1])
+    .sort((a, b) => b[1] - a[1])
+    .map((x) => x[0]);
 }
-const dist=(a,b)=>a.reduce((sum,v,i)=>sum+(v-b[i])**2,0)
-const rgb=h=>h.slice(1).match(/../g).map(x=>parseInt(x,16))
-async function upload(f){
- if(!f)return
- let img=new Image();img.src=URL.createObjectURL(f)
- try{await img.decode();let p=extract(img);if(!p.length)throw Error();palette=p;choice=0;URL.revokeObjectURL(photo);photo=img.src;render()}catch{tell('Choose a readable JPG or PNG photo.')}
+const dist = (a, b) => a.reduce((sum, v, i) => sum + (v - b[i]) ** 2, 0);
+const rgb = (h) =>
+  h
+    .slice(1)
+    .match(/../g)
+    .map((x) => parseInt(x, 16));
+async function upload(f) {
+  if (!f) return;
+  let img = new Image();
+  img.src = URL.createObjectURL(f);
+  try {
+    await img.decode();
+    let p = extract(img);
+    if (!p.length) throw Error();
+    palette = p;
+    choice = 0;
+    URL.revokeObjectURL(photo);
+    photo = img.src;
+    render();
+  } catch {
+    tell("Choose a readable JPG or PNG photo.");
+  }
 }
-function match(){
- let target=palette[choice]||[0,0,0],rank=i=>dist(rgb(colors[i]),mode?target.map(v=>255-v):target)
- let ids=colors.map((_,i)=>i).filter(i=>available(preset(i))&&price(preset(i))<=budget).sort((a,b)=>rank(a)-rank(b))
- return `<section>${title('Personal colour studio','Rang<i>Match</i>')}<div class="split"><div class="preview">${photo?'<img alt="Your outfit" src="'+photo+'">':'<h3>Choose an outfit photo</h3>'}<label class="btn solid">Upload photo<input hidden type="file" accept="image/*" onchange="upload(this.files[0])"></label><p class="small">Your photo stays in this browser.</p></div><div>
- ${palette.length?'Pick a shade from your outfit'+row(palette.map((v,i)=>`<button aria-label="Shade ${i+1}" class="dot ${choice===i?'active':''}" style="--c:rgb(${v})" onclick="choice=${i};render()"></button>`).join('')):'Try a sample palette'+row(btn('Mehendi','sample(1,4,0)')+btn('Sangeet','sample(2,5,3)'))}
- ${row(['Matching','Contrast'].map((s,i)=>btn(s,'mode='+i+';render()',mode===i?'active':'')).join(''))}
- Size${sizing()}<label>Budget <select onchange="budget=+this.value;render()">${[675,700,720,1500].map(b=>'<option '+(b===budget?'selected':'')+' value="'+b+'">Under ₹'+(b+1)+'</option>').join('')}</select></label></div></div>
- ${palette.length?'<h3>Your closest available stacks</h3>'+(ids.length?cards(ids.slice(0,3)):'No match available. Try another size or budget.') :''}</section>`
+function match() {
+  let target = palette[choice] || [0, 0, 0],
+    rank = (i) =>
+      dist(rgb(colors[i]), mode ? target.map((v) => 255 - v) : target);
+  let ids = colors
+    .map((_, i) => i)
+    .filter((i) => available(preset(i)) && price(preset(i)) <= budget)
+    .sort((a, b) => rank(a) - rank(b));
+  return `<section>${title("Personal colour studio", "Rang<i>Match</i>")}<div class="split"><div class="preview">${photo ? '<img alt="Your outfit" src="' + photo + '">' : "<h3>Choose an outfit photo</h3>"}<label class="btn solid">Upload photo<input hidden type="file" accept="image/*" onchange="upload(this.files[0])"></label><p class="small">Your photo stays in this browser.</p></div><div>
+ ${palette.length ? "Pick a shade from your outfit" + row(palette.map((v, i) => `<button aria-label="Shade ${i + 1}" class="dot ${choice === i ? "active" : ""}" style="--c:rgb(${v})" onclick="choice=${i};render()"></button>`).join("")) : "Try a sample palette" + row(btn("Mehendi", "sample(1,4,0)") + btn("Sangeet", "sample(2,5,3)"))}
+ ${row(["Matching", "Contrast"].map((s, i) => btn(s, "mode=" + i + ";render()", mode === i ? "active" : "")).join(""))}
+ Size${sizing()}<label>Budget <select onchange="budget=+this.value;render()">${[675, 700, 720, 1500].map((b) => "<option " + (b === budget ? "selected" : "") + ' value="' + b + '">Under ₹' + (b + 1) + "</option>").join("")}</select></label></div></div>
+ ${palette.length ? "<h3>Your closest available stacks</h3>" + (ids.length ? cards(ids.slice(0, 3)) : "No match available. Try another size or budget.") : ""}</section>`;
 }
-function sample(...ids){choice=0;photo='';palette=ids.map(i=>rgb(colors[i]));render()}
+function sample(...ids) {
+  choice = 0;
+  photo = "";
+  palette = ids.map((i) => rgb(colors[i]));
+  render();
+}
 
-const labels=[...tones,'Gold border','Stone'],inks=[...colors,'#d69223','#e6c596']
-function preview(s,edit=false){
- let w=150+s.length*12
- return `<svg viewBox="0 0 ${w} 240" aria-label="Bangle preview"><defs>${inks.map((v,i)=>`<linearGradient id="g${i}" x2="0" y2="1">${[v,'#fff3cd',v,'#421725',v,'#ffe2ab',v].map((c,j)=>`<stop offset="${[0,.09,.21,.56,.71,.84,1][j]}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}</defs>
- <g transform="rotate(-10 ${w/2} 120)">${[...s].map((v,i)=>`<g transform="translate(${78+i*12},120)" ${edit?'style="cursor:pointer" onclick="selected='+i+';render()"':''}><ellipse rx="46" ry="92" fill="none" stroke="#5c3924" stroke-width="13"/><ellipse rx="46" ry="92" fill="none" stroke="url(#g${v})" stroke-width="12"/><ellipse rx="46" ry="92" fill="none" stroke="${v>=6?'#fff4cc':'#ffffff55'}" stroke-width="${v>=6?5:1}" stroke-dasharray="${v>=6?'4 6':'none'}"/>${edit&&selected===i?'<circle cy="111" r="5" fill="#581629"/>':''}</g>`).join('')}</g></svg>`
+const labels = [...tones, "Gold border", "Stone"],
+  inks = [...colors, "#d69223", "#e6c596"];
+function preview(s, edit = false) {
+  let w = 150 + s.length * 12;
+  return `<svg viewBox="0 0 ${w} 240" aria-label="Bangle preview"><defs>${inks.map((v, i) => `<linearGradient id="g${i}" x2="0" y2="1">${[v, "#fff3cd", v, "#421725", v, "#ffe2ab", v].map((c, j) => `<stop offset="${[0, 0.09, 0.21, 0.56, 0.71, 0.84, 1][j]}" stop-color="${c}"/>`).join("")}</linearGradient>`).join("")}</defs>
+ <g transform="rotate(-10 ${w / 2} 120)">${[...s].map((v, i) => `<g transform="translate(${78 + i * 12},120)" ${edit ? 'style="cursor:pointer" onclick="selected=' + i + ';render()"' : ""}><ellipse rx="46" ry="92" fill="none" stroke="#5c3924" stroke-width="13"/><ellipse rx="46" ry="92" fill="none" stroke="url(#g${v})" stroke-width="12"/><ellipse rx="46" ry="92" fill="none" stroke="${v >= 6 ? "#fff4cc" : "#ffffff55"}" stroke-width="${v >= 6 ? 5 : 1}" stroke-dasharray="${v >= 6 ? "4 6" : "none"}"/>${edit && selected === i ? '<circle cy="111" r="5" fill="#581629"/>' : ""}</g>`).join("")}</g></svg>`;
 }
-let stack=preset(0).split('')
-function change(op,v){
- if(op==='add'&&stack.length<28){stack.push(String(v));selected=stack.length-1}
- else if(op==='add')return tell('Maximum 28 pieces')
- if(op==='remove')stack.splice(selected,1)
- if(op==='move'){let t=selected+v;if(t>=0&&t<stack.length){stack.splice(t,0,...stack.splice(selected,1));selected=t}}
- if(op==='reset')stack=[]
- selected=Math.max(0,Math.min(selected,stack.length-1))
- history.replaceState(null,'','#studio/'+stack.join(''));render()
+let stack = preset(0).split("");
+function change(op, v) {
+  if (op === "add" && stack.length < 28) {
+    stack.push(String(v));
+    selected = stack.length - 1;
+  } else if (op === "add") return tell("Maximum 28 pieces");
+  if (op === "remove") stack.splice(selected, 1);
+  if (op === "move") {
+    let t = selected + v;
+    if (t >= 0 && t < stack.length) {
+      stack.splice(t, 0, ...stack.splice(selected, 1));
+      selected = t;
+    }
+  }
+  if (op === "reset") stack = [];
+  selected = Math.max(0, Math.min(selected, stack.length - 1));
+  history.replaceState(null, "", "#studio/" + stack.join(""));
+  render();
 }
-async function share(){
- let url=location.href
- try{await navigator.clipboard.writeText(url);tell('Link copied')}catch{prompt('Copy your design link',url)}
+async function share() {
+  let url = location.href.split("#")[0] + "#studio/" + stack.join("");
+  try {
+    await navigator.clipboard.writeText(url);
+    tell("Link copied");
+  } catch {
+    prompt("Copy your design link", url);
+  }
 }
-function studio(){
- let s=stack.join('')
- return `<section>${title('Made by you','Design <i>studio</i>')}<div class="split"><div class="preview">${s?preview(s,true):'<h3>Start with a colour</h3>'}
- ${s?'Selected '+(selected+1)+' / '+s.length+' · '+labels[s[selected]]+row(btn('←', "change('move',-1)")+btn('→',"change('move',1)")+btn('Remove',"change('remove')")+btn('Clear',"change('reset')")):''}</div>
- <div>Tap to add a piece${row(labels.map((l,i)=>btn(`<span style="color:${inks[i]}">●</span> ${l} ₹${price(String(i))}`,'change(\'add\','+i+')','small')).join(''))}
+function studio() {
+  let s = stack.join("");
+  return `<section>${title("Made by you", "Design <i>studio</i>")}<div class="split"><div class="preview">${s ? preview(s, true) : "<h3>Start with a colour</h3>"}
+ ${s ? "Selected " + (selected + 1) + " / " + s.length + " · " + labels[s[selected]] + row(btn("←", "change('move',-1)") + btn("→", "change('move',1)") + btn("Remove", "change('remove')") + btn("Clear", "change('reset')")) : ""}</div>
+ <div>Tap to add a piece${row(labels.map((l, i) => btn(`<span style="color:${inks[i]}">●</span> ${l} ₹${price(String(i))}`, "change('add'," + i + ")", "small")).join(""))}
  <p class="small">Select a ring in the preview. Use the arrows to move it. Include at least one glass bangle.</p>${sizing()}
- ${/[0-5]/.test(s)?row(buy(s)+btn(db.saved.includes(s)?'♥ Saved':'♡ Save',`favorite('${s}')`)+btn('Copy link','share()')):''}</div></div></section>`
+ ${/[0-5]/.test(s) ? row(buy(s) + btn(db.saved.includes(s) ? "♥ Saved" : "♡ Save", `favorite('${s}')`) + btn("Copy link", "share()")) : ""}</div></div></section>`;
 }
-function checkout(){
- let stock=db.stock.map(a=>a.slice())
- for(let {s,z} of db.bag)if(needs(s).some((q,i)=>(stock[z][i]-=q)<0))return tell('Insufficient glass stock. Remove a set or update inventory.')
- db.stock=stock
- db.orders.unshift(...db.bag.map(({s,z})=>({s,z,id:crypto.randomUUID().slice(0,8),date:new Date().toISOString().slice(0,10),stage:0})))
- db.bag=[];save();location.hash='orders';tell('Demo order placed · No payment taken')
+function checkout() {
+  let stock = db.stock.map((a) => a.slice());
+  for (let { s, z } of db.bag)
+    if (needs(s).some((q, i) => (stock[z][i] -= q) < 0))
+      return tell(
+        "Insufficient glass stock. Remove a set or update inventory.",
+      );
+  db.stock = stock;
+  db.orders.unshift(
+    ...db.bag.map(({ s, z }) => ({
+      s,
+      z,
+      id: crypto.randomUUID().slice(0, 8),
+      date: new Date().toISOString().slice(0, 10),
+      stage: 0,
+    })),
+  );
+  db.bag = [];
+  save();
+  location.hash = "orders";
+  tell("Demo order placed · No payment taken");
 }
-function list(saved){
- let items=saved?db.saved.map(s=>({s,z:size})):db.bag
- return '<section>'+title('KAANCH',saved?'Saved designs':'Your bag')+(items.length?items.map(({s,z},i)=>`<div class="panel row between"><div style="width:130px">${preview(s)}</div><div>${nameOf(s)} · ${s.length} pieces ${saved?'':'· '+sizes[z]} · ₹${price(s)}</div>${link('Open in studio','studio/'+s)}${btn('Remove',saved?`favorite('${s}')`:'db.bag.splice('+i+',1);save();render()')}</div>`).join('')+(saved?'':row(btn('Place demo order · ₹'+items.reduce((a,x)=>a+price(x.s),0),'checkout()','solid')+'No payment or shipping')):'<p>Nothing here yet.</p>')+link('Browse collection','collection')+'</section>'
+function list(saved) {
+  let items = saved ? db.saved.map((s) => ({ s, z: size })) : db.bag;
+  return (
+    "<section>" +
+    title("KAANCH", saved ? "Saved designs" : "Your bag") +
+    (items.length
+      ? items
+          .map(
+            ({ s, z }, i) =>
+              `<div class="panel row between"><div style="width:130px">${preview(s)}</div><div>${nameOf(s)} · ${s.length} pieces ${saved ? "" : "· " + sizes[z]} · ₹${price(s)}</div>${link("Open in studio", "studio/" + s)}${btn("Remove", saved ? `favorite('${s}')` : "db.bag.splice(" + i + ",1);save();render()")}</div>`,
+          )
+          .join("") +
+        (saved
+          ? ""
+          : row(
+              btn(
+                "Place demo order · ₹" +
+                  items.reduce((a, x) => a + price(x.s), 0),
+                "checkout()",
+                "solid",
+              ) + "No payment or shipping",
+            ))
+      : "<p>Nothing here yet.</p>") +
+    link("Browse collection", "collection") +
+    "</section>"
+  );
 }
-const steps=['Received','In production','Ready']
-function passport(o){
- let qr=qrcode(0,'M');qr.addData(location.href.split('#')[0]+'#pass/'+[o.id,o.date,o.z,o.s].join('/'));qr.make()
- return `<details class="panel"><summary>Craft passport · ${o.id}</summary><div class="row"><div style="width:185px">${qr.createSvgTag(4,16)}</div><div>Sample maker · Noor Glass Workshop, Firozabad, UP<br>Order date · ${o.date} · Batch K-${o.id}<br>Glass${/[67]/.test(o.s)?' and decorative metal spacers':''} · Keep dry and store separately.<p class="small">Scan for a portable demo record. Maker and batch are illustrative and unverified.</p></div></div></details>`
+const steps = ["Received", "In production", "Ready"];
+function passport(o) {
+  let qr = qrcode(0, "M");
+  qr.addData(
+    location.href.split("#")[0] + "#pass/" + [o.id, o.date, o.z, o.s].join("/"),
+  );
+  qr.make();
+  return `<details class="panel"><summary>Craft passport · ${o.id}</summary><div class="row"><div style="width:185px">${qr.createSvgTag(4, 16)}</div><div>Sample maker · Noor Glass Workshop, Firozabad, UP<br>Order date · ${o.date} · Batch K-${o.id}<br>Glass${/[67]/.test(o.s) ? " and decorative metal spacers" : ""} · Keep dry and store separately.<p class="small">Scan for a portable demo record. Maker and batch are illustrative and unverified.</p></div></div></details>`;
 }
-function orders(admin=false,items=db.orders){
- return items.map((o,i)=>`<div class="panel"><div class="row between"><div style="width:140px">${preview(o.s)}</div><div>${nameOf(o.s)} · Size ${sizes[o.z]} · ₹${price(o.s)}<br>${o.stage==null?'Shared record':steps[o.stage]}</div>${admin&&o.stage<2?btn(steps[o.stage+1]+' →','db.orders['+i+'].stage++;save();render()'):''}</div>${passport(o)}</div>`).join('')||'<p>No orders yet. Place a demo order from the bag.</p>'
+function orders(admin = false, items = db.orders) {
+  return (
+    items
+      .map(
+        (o, i) =>
+          `<div class="panel"><div class="row between"><div style="width:140px">${preview(o.s)}</div><div>${nameOf(o.s)} · Size ${sizes[o.z]} · ₹${price(o.s)}<br>${o.stage == null ? "Shared record" : steps[o.stage]}</div>${admin && o.stage < 2 ? btn(steps[o.stage + 1] + " →", "db.orders[" + i + "].stage++;save();render()") : ""}</div>${passport(o)}</div>`,
+      )
+      .join("") || "<p>No orders yet. Place a demo order from the bag.</p>"
+  );
 }
-function dictation(){
- let API=window.SpeechRecognition||window.webkitSpeechRecognition
- if(!API)return tell('Voice unavailable. Type your stock update instead.')
- let mic=new API();mic.lang='hi-IN';mic.onresult=e=>{$('words').value=e.results[0][0].transcript;parseWords()};mic.onerror=()=>tell('Voice unavailable. Type your update instead.');mic.start();tell('Listening · बोलिए')
+function dictation() {
+  let API = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!API) return tell("Voice unavailable. Type your stock update instead.");
+  let mic = new API();
+  mic.lang = "hi-IN";
+  mic.onresult = (e) => {
+    $("words").value = e.results[0][0].transcript;
+    parseWords();
+  };
+  mic.onerror = () => tell("Voice unavailable. Type your update instead.");
+  mic.start();
+  tell("Listening · बोलिए");
 }
-function parseWords(){
- let {color,qty,size:z}=window.parseStock($('words').value)
- if(!colors[color]||!sizes.includes(z)||!Number.isInteger(qty))return tell('Include colour, count and size · रंग, संख्या और साइज़')
- $('tone').value=color;$('qty').value=qty;$('sz').value=sizes.indexOf(z);tell('Review before saving · जाँच लें')
+function parseWords() {
+  let { color, qty, size: z } = window.parseStock($("words").value);
+  if (!colors[color] || !sizes.includes(z) || !Number.isInteger(qty))
+    return tell("Include colour, count and size · रंग, संख्या और साइज़");
+  $("tone").value = color;
+  $("qty").value = qty;
+  $("sz").value = sizes.indexOf(z);
+  tell("Review before saving · जाँच लें");
 }
-function updateStock(){
- let q=$('qty').valueAsNumber
- if(!Number.isInteger(q)||q<0||q>99999)return tell('Enter 0 to 99,999 pieces')
- size=+$('sz').value;db.stock[size][$('tone').value]=q;save();render();tell('Stock updated · स्टॉक बदला गया')
+function updateStock() {
+  let q = $("qty").valueAsNumber;
+  if (!Number.isInteger(q) || q < 0 || q > 99999)
+    return tell("Enter 0 to 99,999 pieces");
+  size = +$("sz").value;
+  db.stock[size][$("tone").value] = q;
+  save();
+  render();
+  tell("Stock updated · स्टॉक बदला गया");
 }
-function artisan(){
- return `<section>${title('Noor Workshop · Demo','कारीगर <i>Artisan desk</i>')}<p>Set stock in individual glass bangles. Decorative spacers are assumed available.</p>
+function artisan() {
+  return `<section>${title("Noor Workshop · Demo", "कारीगर <i>Artisan desk</i>")}<p>Set stock in individual glass bangles. Decorative spacers are assumed available.</p>
  <div class="panel">हिंदी में लिखें या बोलें · Voice may use your browser’s speech service
- ${row('<input id="words" aria-label="Stock statement" value="लाल 5 दर्जन साइज़ दो चार">'+btn('बोलें · Speak','dictation()')+btn('Review','parseWords()'))}
- ${row('<select aria-label="Colour" id="tone">'+tones.map((t,i)=>`<option value="${i}">${t} · ${['लाल','हरा','गुलाबी','नीला','सुनहरा','बैंगनी'][i]}</option>`).join('')+'</select><select aria-label="Size" id="sz">'+sizes.map((t,i)=>`<option value="${i}" ${i===size?'selected':''}>${t}</option>`).join('')+'</select><input id="qty" type="number" placeholder="Pieces · संख्या">'+btn('Set stock · सहेजें','updateStock()','solid'))}</div>
- <h3>Stock & demand · स्टॉक</h3>${sizing()}${tones.map((t,i)=>`${t} · ${db.stock[size][i]} available · ${db.orders.reduce((a,o)=>a+(o.z===size?needs(o.s)[i]:0),0)} ordered<br>`).join('')}
- <h3>Orders · ऑर्डर</h3>${orders(true)}</section>`
+ ${row('<input id="words" aria-label="Stock statement" value="लाल 5 दर्जन साइज़ दो चार">' + btn("बोलें · Speak", "dictation()") + btn("Review", "parseWords()"))}
+ ${row('<select aria-label="Colour" id="tone">' + tones.map((t, i) => `<option value="${i}">${t} · ${["लाल", "हरा", "गुलाबी", "नीला", "सुनहरा", "बैंगनी"][i]}</option>`).join("") + '</select><select aria-label="Size" id="sz">' + sizes.map((t, i) => `<option value="${i}" ${i === size ? "selected" : ""}>${t}</option>`).join("") + '</select><input id="qty" type="number" placeholder="Pieces · संख्या">' + btn("Set stock · सहेजें", "updateStock()", "solid"))}</div>
+ <h3>Stock & demand · स्टॉक</h3>${sizing()}${tones.map((t, i) => `${t} · ${db.stock[size][i]} available · ${db.orders.reduce((a, o) => a + (o.z === size ? needs(o.s)[i] : 0), 0)} ordered<br>`).join("")}
+ <h3>Orders · ऑर्डर</h3>${orders(true)}</section>`;
 }
 
-function render(){
- let route=location.hash.slice(1),m
- let routes={
- collection:()=>'<section>'+title('Firozabad · Glass & gold tones','The <i>collection</i>')+cards([0,1,2,3,4,5])+'</section>',
- craft:()=>`<section class="split"><div class="photo"></div><div>${title('Uttar Pradesh','The city of <i>glass</i>')}<p>In Firozabad, glass is heated, drawn into coils and cut into rings. Joining, shaping and finishing give each bangle its final form.</p><p>Our sample workshop, Noor, shows how a maker could receive a design, update stock in Hindi and attach a scan-ready record to each order.</p>${link('Visit the artisan desk →','artisan','btn solid')}<p><a class="link" href="https://www.odopup.in/en/districts/firozabad">Explore Firozabad on ODOP</a></p></div></section>`,
- size:()=>'<section>'+title('Find your fit','Size guide')+'<p>Lay a bangle that fits flat on a ruler. Measure across the inside through the centre, excluding the glass rim.</p>'+sizes.map((s,i)=>'<div class="panel">'+s+' · '+[54,57.2,60.3,63.5][i]+' mm inner diameter</div>').join('')+btn('Go back','history.back()')+'</section>',
- saved:()=>list(true),bag:()=>list(false),match,artisan,orders:()=>'<section>'+title('On this device','Orders & passports')+link('Open artisan desk','artisan')+orders()+'</section>'
- }
- if(m=route.match(/^set([0-5])$/))page.innerHTML=product(+m[1])
- else if(m=route.match(/^studio(?:\/([0-7]{0,28}))?$/)){
- if(m[1]!=null)stack=m[1].split('')
- page.innerHTML=studio()
- }else if(m=route.match(/^pass\/([a-f0-9]{8})\/(\d{4}-\d\d-\d\d)\/([0-3])\/([0-7]{1,28})$/)){
- page.innerHTML='<section>'+title('Firozabad','Craft passport')+orders(false,[{id:m[1],date:m[2],z:+m[3],s:m[4]}])+'</section>';page.querySelector('details').open=true
- }else page.innerHTML=Object.hasOwn(routes,route)?routes[route]():home()
+function render() {
+  let route = location.hash.slice(1),
+    m;
+  let routes = {
+    collection: () =>
+      "<section>" +
+      title("Firozabad · Glass & gold tones", "The <i>collection</i>") +
+      cards([0, 1, 2, 3, 4, 5]) +
+      "</section>",
+    craft: () =>
+      `<section class="split"><div class="photo"></div><div>${title("Uttar Pradesh", "The city of <i>glass</i>")}<p>In Firozabad, glass is heated, drawn into coils and cut into rings. Joining, shaping and finishing give each bangle its final form.</p><p>Our sample workshop, Noor, shows how a maker could receive a design, update stock in Hindi and attach a scan-ready record to each order.</p>${link("Visit the artisan desk →", "artisan", "btn solid")}<p><a class="link" href="https://www.odopup.in/en/districts/firozabad">Explore Firozabad on ODOP</a></p></div></section>`,
+    size: () =>
+      "<section>" +
+      title("Find your fit", "Size guide") +
+      "<p>Lay a bangle that fits flat on a ruler. Measure across the inside through the centre, excluding the glass rim.</p>" +
+      sizes
+        .map(
+          (s, i) =>
+            '<div class="panel">' +
+            s +
+            " · " +
+            [54, 57.2, 60.3, 63.5][i] +
+            " mm inner diameter</div>",
+        )
+        .join("") +
+      btn("Go back", "history.back()") +
+      "</section>",
+    saved: () => list(true),
+    bag: () => list(false),
+    match,
+    artisan,
+    orders: () =>
+      "<section>" +
+      title("On this device", "Orders & passports") +
+      link("Open artisan desk", "artisan") +
+      orders() +
+      "</section>",
+  };
+  if ((m = route.match(/^set([0-5])$/))) page.innerHTML = product(+m[1]);
+  else if ((m = route.match(/^studio(?:\/([0-7]{0,28}))?$/))) {
+    if (m[1] != null) stack = m[1].split("");
+    else history.replaceState(null, "", "#studio/" + stack.join(""));
+    page.innerHTML = studio();
+  } else if (
+    (m = route.match(
+      /^pass\/([a-f0-9]{8})\/(\d{4}-\d\d-\d\d)\/([0-3])\/([0-7]{1,28})$/,
+    ))
+  ) {
+    page.innerHTML =
+      "<section>" +
+      title("Firozabad", "Craft passport") +
+      orders(false, [{ id: m[1], date: m[2], z: +m[3], s: m[4] }]) +
+      "</section>";
+    page.querySelector("details").open = true;
+  } else
+    page.innerHTML = Object.hasOwn(routes, route) ? routes[route]() : home();
 }
-window.onhashchange=()=>{selected=0;render();scrollTo(0,0)}
-save();render()
+window.onhashchange = () => {
+  selected = 0;
+  render();
+  scrollTo(0, 0);
+};
+save();
+render();

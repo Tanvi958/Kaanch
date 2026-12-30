@@ -1,10 +1,10 @@
 # KAANCH • Firozabad glass bangle studio
 
-[Open the live demo](https://tanvi958.github.io/Kaanch/) · [Presentation folder](presentation/)
+[Open the live demo](https://kaanch-firozabad.dampcaramel1024.chatgpt.site/) · [Presentation folder](presentation/)
 
 Hack Uttar Pradesh · ODOP & Cultural Heritage Tech
 
-[Watch the two-minute walkthrough](https://tanvi958.github.io/Kaanch/KAANCH-demo.mp4) · [MP4 in this repository](KAANCH-demo.mp4)
+[Watch the two-minute walkthrough](https://kaanch-firozabad.dampcaramel1024.chatgpt.site/KAANCH-demo.mp4) · [MP4 in this repository](KAANCH-demo.mp4)
 
 A shopper can start with a photo and end with a custom stack a workshop can assemble. A maker can update piece counts in Hindi and check which colours customers ordered. The pilot question is whether a shared design reduces the messages needed to agree on a size, colour sequence and price.
 
@@ -34,7 +34,7 @@ This static prototype stores stock, saved designs, bag and orders in localStorag
 
 ## Run locally
 
-From the repository root run `python -m http.server 8000` and open http://localhost:8000. No keys or build step. GitHub Pages serves main from the root. Place your public deck in presentation/.
+From the repository root run `python -m http.server 8000` and open http://localhost:8000. No keys or build step. The linked Sites deployment is a snapshot. GitHub Pages is also configured to build from main. Place your public deck in presentation/.
 
 ## Credits
 
@@ -43,3 +43,4 @@ From the repository root run `python -m http.server 8000` and open http://localh
 - [Manrope](https://fontsource.org/fonts/manrope) and [Cormorant Garamond](https://fontsource.org/fonts/cormorant-garamond) via Fontsource, OFL licences in assets.
 - Browser APIs include Canvas, SVG, Web Speech, Web Storage, Clipboard and Crypto.randomUUID. No external inference API.
 - Built with Codex, Antigravity (inventory language parser) and OpenAI image generation. Formatting with Prettier. Browser checks with Playwright.
+

@@ -113,50 +113,92 @@ function product(i) {
   let s = preset(i);
   return `<section class="split"><article>${tile(i)}${heart(s)}</article><div>${title(tones[i] + " · Firozabad", names[i])}<p>12 glass bangles framed by two gold-tone borders and a stone-set centrepiece. One wrist, 15 pieces.</p>Choose your size${sizing()}${row(buy(s) + link("Customise →", "studio/" + s, "btn"))}${link("Meet the workshop", "craft")}</div></section>`;
 }
-// Fit five colour centres to a downsampled photo, entirely on device.
+// Separate hues before averaging so muted fabrics don't blend into the background.
+function chroma([r, g, b]) {
+  const hi = Math.max(r, g, b),
+    lo = Math.min(r, g, b),
+    d = hi - lo;
+  let h =
+    d === 0
+      ? 0
+      : hi === r
+        ? (g - b) / d
+        : hi === g
+          ? (b - r) / d + 2
+          : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, d / (hi || 1), hi];
+}
 function extract(img) {
+  const canvas = document.createElement("canvas"),
+    ctx = canvas.getContext("2d");
+  canvas.width = canvas.height = 128;
+  ctx.drawImage(img, 0, 0, 128, 128);
+  const data = ctx.getImageData(0, 0, 128, 128).data,
+    bins = new Map();
+  for (let j = 0; j < data.length; j += 4) {
+    if (data[j + 3] < 128) continue;
+    const x = ((j / 4) % 128) / 128,
+      y = Math.floor(j / 512) / 128;
+    const v = Array.from(data.slice(j, j + 3)),
+      [h, s, b] = chroma(v);
+    const center = Math.exp(-((x - 0.5) ** 2 / 0.025 + (y - 0.64) ** 2 / 0.13));
+    const neutral = s < 0.15 || b < 30;
+    const key = neutral ? "n" + Math.floor(b / 65) : Math.floor(((h + 23) % 360) / 40);
+    const weight =
+      (0.012 + center ** 2) * (neutral ? 0.07 : s ** 1.3) * Math.min(1, b / 70);
+    const bin = bins.get(key) || [0, 0, 0, 0];
+    for (let k = 0; k < 3; k++) bin[k] += v[k] * (weight + 0.0001);
+    bin[3] += weight + 0.0001;
+    bins.set(key, bin);
+  }
+  return [...bins.values()]
+    .sort((a, b) => b[3] - a[3])
+    .slice(0, 5)
+    .map((bin) => bin.slice(0, 3).map((n) => Math.round(n / bin[3])));
+}
+let picked = null;
+function pickFabric(e) {
+  const img = e.currentTarget,
+    rect = img.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width,
+    y = (e.clientY - rect.top) / rect.height;
   const c = document.createElement("canvas"),
     ctx = c.getContext("2d");
-  c.width = c.height = 80;
-  ctx.drawImage(img, 0, 0, 80, 80);
-  const px = ctx.getImageData(0, 0, 80, 80).data,
-    all = [];
-  for (let i = 0; i < px.length; i += 4)
-    if (px[i + 3] > 128) all.push(Array.from(px.slice(i, i + 3)));
-  if (!all.length) return [];
-  let centers = [all[0]],
-    groups;
-  while (centers.length < 5)
-    centers.push(
-      all.reduce((best, x) => (distanceTo(x) > distanceTo(best) ? x : best)),
-    );
-  function distanceTo(x) {
-    return Math.min(...centers.map((y) => dist(x, y)));
-  }
-  for (let n = 0; n < 9; n++) {
-    groups = centers.map(() => []);
-    for (let x of all) {
-      let ds = centers.map((y) => dist(x, y));
-      groups[ds.indexOf(Math.min(...ds))].push(x);
-    }
-    centers = groups.map((g, i) =>
-      g.length
-        ? [0, 1, 2].map((j) =>
-            Math.round(g.reduce((a, v) => a + v[j], 0) / g.length),
-          )
-        : centers[i],
-    );
-  }
-  return centers
-    .map((v, i) => [
-      v,
-      groups[i].length * (20 + Math.max(...v) - Math.min(...v)),
-    ])
-    .filter((x) => x[1])
-    .sort((a, b) => b[1] - a[1])
-    .map((x) => x[0]);
+  c.width = c.height = 5;
+  ctx.drawImage(
+    img,
+    Math.max(0, Math.min(img.naturalWidth - 5, x * img.naturalWidth - 2)),
+    Math.max(0, Math.min(img.naturalHeight - 5, y * img.naturalHeight - 2)),
+    5,
+    5,
+    0,
+    0,
+    5,
+    5,
+  );
+  const px = ctx.getImageData(0, 0, 5, 5).data;
+  const values = [0, 1, 2].map(
+    (k) =>
+      Array.from({ length: 25 }, (_, i) => px[4 * i + k]).sort(
+        (a, b) => a - b,
+      )[12],
+  );
+  if (picked) palette.pop();
+  picked = { x, y };
+  choice = palette.push(values) - 1;
+  render();
 }
-const dist = (a, b) => a.reduce((sum, v, i) => sum + (v - b[i]) ** 2, 0);
+function shadeScore(v, ref, contrast) {
+  let [h, s, b] = chroma(v),
+    [rh, rs, rb] = chroma(ref);
+  if (s < 0.13) return Math.abs((contrast ? 255 - b : b) - rb) + rs * 25;
+  let delta = Math.abs(((h + (contrast ? 180 : 0)) % 360) - rh);
+  return (
+    Math.min(delta, 360 - delta) +
+    Math.abs(s - rs) * 13 +
+    Math.abs(b - rb) * 0.15
+  );
+}
 const rgb = (h) =>
   h
     .slice(1)
@@ -170,6 +212,8 @@ async function upload(f) {
     await img.decode();
     let p = extract(img);
     if (!p.length) throw Error();
+    picked = null;
+    mode = 0;
     palette = p;
     choice = 0;
     URL.revokeObjectURL(photo);
@@ -180,18 +224,16 @@ async function upload(f) {
   }
 }
 function match() {
-  // Preserve hue in deep fabric shadows while retaining some brightness information.
-  const balance = (v) => v.map(x => x * (0.25 + 0.75 * 220 / Math.max(32, ...v)));
-  const shade = balance(palette[choice] || [0, 0, 0]);
-  const target = mode ? shade.map(v => 255 - v) : shade;
-  const rank = i => dist(balance(rgb(colors[i])), target);
+  const rank = (i) =>
+    shadeScore(palette[choice] || [0, 0, 0], rgb(colors[i]), mode);
   let ids = colors
     .map((_, i) => i)
     .filter((i) => available(preset(i)) && price(preset(i)) <= budget)
     .sort((a, b) => rank(a) - rank(b));
-  return `<section>${title("Personal colour studio", "Rang<i>Match</i>")}<div class="split"><div class="preview">${photo ? '<img alt="Your outfit" src="' + photo + '">' : "<h3>Choose an outfit photo</h3>"}<label class="btn solid">Upload photo<input hidden type="file" accept="image/*" onchange="upload(this.files[0])"></label><p class="small">Your photo stays in this browser.</p></div><div>
+  return `<section>${title("Personal colour studio", "Rang<i>Match</i>")}<div class="split"><div class="preview">${photo ? `<div class="picker"><img alt="Your outfit" onclick="pickFabric(event)" src="${photo}">${picked && choice === palette.length - 1 ? `<b style="left:${100 * picked.x}%;top:${100 * picked.y}%"></b>` : ""}</div><p>Tap the fabric to pick its exact shade.</p>` : "<h3>Choose an outfit photo</h3>"}<label class="btn solid">Upload photo<input hidden type="file" accept="image/*" onchange="upload(this.files[0])"></label><p class="small">Your photo stays in this browser.</p></div><div>
  ${palette.length ? "Pick a shade from your outfit" + row(palette.map((v, i) => `<button aria-label="Shade ${i + 1}" class="dot ${choice === i ? "active" : ""}" style="--c:rgb(${v})" onclick="choice=${i};render()"></button>`).join("")) : "Try a sample palette" + row(btn("Mehendi", "sample(1,4,0)") + btn("Sangeet", "sample(2,5,3)"))}
  ${row(["Matching", "Contrast"].map((s, i) => btn(s, "mode=" + i + ";render()", mode === i ? "active" : "")).join(""))}
+ ${palette.length ? `<div aria-live="polite" class="best">${ids.length ? tile(ids[0]) + "<div><small>" + (mode ? "Contrast" : "Matching") + " · " + tones[ids[0]] + "</small><h3>" + names[ids[0]] + " · ₹" + price(preset(ids[0])) + "</h3>" + link("Customise this stack →", "studio/" + preset(ids[0])) + "</div>" : "No stack in this budget. Try another size or budget."}</div>` : ""}
  Size${sizing()}<label>Budget <select onchange="budget=+this.value;render()">${[675, 700, 720, 1500].map((b) => "<option " + (b === budget ? "selected" : "") + ' value="' + b + '">Under ₹' + (b + 1) + "</option>").join("")}</select></label></div></div>
  ${palette.length ? "<h3>Your closest available stacks</h3>" + (ids.length ? cards(ids.slice(0, 3)) : "No match available. Try another size or budget.") : ""}</section>`;
 }
@@ -223,6 +265,7 @@ function change(op, v) {
       selected = t;
     }
   }
+  if (op === "recolour") stack = stack.map((x) => (+x < 6 ? String(v) : x));
   if (op === "reset") stack = [];
   selected = Math.max(0, Math.min(selected, stack.length - 1));
   history.replaceState(null, "", "#studio/" + stack.join(""));
@@ -241,7 +284,7 @@ function studio() {
   let s = stack.join("");
   return `<section>${title("Made by you", "Design <i>studio</i>")}<div class="split"><div class="preview">${s ? preview(s, true) : "<h3>Start with a colour</h3>"}
  ${s ? "Selected " + (selected + 1) + " / " + s.length + " · " + labels[s[selected]] + row(btn("←", "change('move',-1)") + btn("→", "change('move',1)") + btn("Remove", "change('remove')") + btn("Clear", "change('reset')")) : ""}</div>
- <div>Tap to add a piece${row(labels.map((l, i) => btn(`<span style="color:${inks[i]}">●</span> ${l} ₹${price(String(i))}`, "change('add'," + i + ")", "small")).join(""))}
+ <div>${/[0-5]/.test(s) ? "Change all glass bangles" + row(colors.map((c, i) => `<button class="dot" style="--c:${c}" aria-label="Recolour ${tones[i]}" title="${tones[i]}" onclick="change('recolour',${i})"></button>`).join("")) : ""}Tap to add a piece${row(labels.map((l, i) => btn(`<span style="color:${inks[i]}">●</span> ${l} ₹${price(String(i))}`, "change('add'," + i + ")", "small")).join(""))}
  <p class="small">Select a ring in the preview. Use the arrows to move it. Include at least one glass bangle.</p>${sizing()}
  ${/[0-5]/.test(s) ? row(buy(s) + btn(db.saved.includes(s) ? "♥ Saved" : "♡ Save", `favorite('${s}')`) + btn("Copy link", "share()")) : ""}</div></div></section>`;
 }
@@ -418,3 +461,5 @@ window.onhashchange = () => {
 };
 save();
 render();
+
+

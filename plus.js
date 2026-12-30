@@ -61,7 +61,7 @@ async function checkout() {
         ? "Order reserved. Complete payment below."
         : "Demo order synced. No payment taken.",
     );
-  }
+  }else await refreshShop()
 }
 async function advance(id) {
   if (await sync("advance", { id })) render();

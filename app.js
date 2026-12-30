@@ -104,9 +104,10 @@ function home() {
 <h1>Glass bangles,<br><i>your way.</i></h1><p>Match your outfit or design your own stack with the colours of Firozabad’s glass workshops.</p>
 ${row(link('<svg class="spark" viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4ZM19 1V9M15 5H23"/></svg> Match my outfit', "match", "btn solid") + link("Design a stack　→", "studio", "btn"))}</div>
 <div class="photo ${slide ? "tile" : ""}" style="${slide ? "aspect-ratio:auto;--x:" + slide * 50 + "%;--y:0%" : ""}"><div class="caption">${link(names[slide] + " ↗", "set" + slide, "")}<div>0${slide + 1} / 03　 ${btn("←", "slide=(slide+2)%3;render()")} ${btn("→", "slide=(slide+1)%3;render()")}</div></div></div></div>
-<section><div class="row between"><div>${title("The colour edit", "Signature <i>stacks</i>")}</div>${link("View collection →", "collection")}</div>${cards([0, 1, 2])}</section>`;
+<section><div class="row between"><div>${title("The colour edit", "Signature <i>stacks</i>")}</div>${link("View collection →", "collection")}</div>${cards([0, 1, 2])}<div class="panel row between"><div><h3>When a colour runs short</h3>Compare replacement colours and review the new price before ordering.</div>${link("Explore the stock example", "shortage", "btn solid")}</div></section>`;
 }
 function buy(s) {
+  if (!available(s)) return stockAction(s);
   return btn(
     available(s) ? "Add to bag · ₹" + price(s) : "Unavailable in this size",
     `db.bag.push({s:'${s}',z:size});save();location.hash='bag'`,
@@ -295,6 +296,7 @@ function studio() {
  ${/[0-5]/.test(s) ? row(buy(s) + link("Virtual try-on", "try/" + s, "btn") + btn(db.saved.includes(s) ? "♥ Saved" : "♡ Save", `favorite('${s}')`) + btn("Copy link", "share()")) : ""}</div></div></section>`;
 }
 function list(saved) {
+  const conflict = saved ? "" : shortage();
   let items = saved ? db.saved.map((s) => ({ s, z: size })) : db.bag;
   return (
     "<section>" +
@@ -308,7 +310,7 @@ function list(saved) {
           .join("") +
         (saved
           ? ""
-          : row(
+          : conflict || row(
               btn(
                 (workshop?.live && workshop?.signed
                   ? "Reserve order · ₹"
@@ -391,7 +393,12 @@ function render() {
     readPassport(route.slice(7));
     return;
   }
+  if ((m = route.match(/^swap\/([0-3])\/([0-7]{1,28})$/))) {
+    page.innerHTML = revise(m[2], +m[1]);
+    return;
+  }
   let routes = {
+    shortage: challenge,
     collection: () =>
       "<section>" +
       title("Firozabad · Glass & gold tones", "The <i>collection</i>") +

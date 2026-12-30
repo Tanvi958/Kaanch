@@ -54,7 +54,7 @@ const server = createServer(async (req, res) => {
     }
     let file = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
     if (
-      !/^(index\.html|style\.css|(?:app|plus|try|voice)\.js|KAANCH-demo\.mp4|assets\/[a-zA-Z0-9_.-]+)$/.test(
+      !/^(index\.html|style\.css|(?:app|plus|try|voice|glass)\.js|KAANCH-demo\.mp4|assets\/[a-zA-Z0-9_.-]+)$/.test(
         file,
       )
     )

@@ -17,6 +17,10 @@ const db = JSON.parse(localStorage.kaanch1 || "null") || {
   saved: [],
   orders: [],
 };
+if (db.orders?.length && !localStorage.kaanchPrevious)
+  localStorage.kaanchPrevious = localStorage.kaanch1;
+db.stock = sizes.map(() => colors.map(() => 120));
+db.orders = [];
 let size = 1,
   slide = 0,
   choice = 0,
@@ -27,7 +31,7 @@ let size = 1,
   timer,
   selected = 0;
 const save = () => {
-  localStorage.kaanch1 = JSON.stringify(db);
+  localStorage.kaanch1 = JSON.stringify({ saved: db.saved, bag: db.bag });
   $("count").textContent = "(" + db.bag.length + ")";
 };
 function tell(t) {
@@ -111,7 +115,7 @@ function buy(s) {
 }
 function product(i) {
   let s = preset(i);
-  return `<section class="split"><article>${tile(i)}${heart(s)}</article><div>${title(tones[i] + " · Firozabad", names[i])}<p>12 glass bangles framed by two gold-tone borders and a stone-set centrepiece. One wrist, 15 pieces.</p>Choose your size${sizing()}${row(buy(s) + link("Customise →", "studio/" + s, "btn"))}${link("Meet the workshop", "craft")}</div></section>`;
+  return `<section class="split"><article>${tile(i)}${heart(s)}</article><div>${title(tones[i] + " · Firozabad", names[i])}<p>12 glass bangles framed by two gold-tone borders and a stone-set centrepiece. One wrist, 15 pieces.</p>Choose your size${sizing()}${row(buy(s) + link("Virtual try-on", "try/" + s, "btn") + link("Customise →", "studio/" + s, "btn"))}${link("Meet the workshop", "craft")}</div></section>`;
 }
 // Separate hues before averaging so muted fabrics don't blend into the background.
 function chroma([r, g, b]) {
@@ -143,7 +147,9 @@ function extract(img) {
       [h, s, b] = chroma(v);
     const center = Math.exp(-((x - 0.5) ** 2 / 0.025 + (y - 0.64) ** 2 / 0.13));
     const neutral = s < 0.15 || b < 30;
-    const key = neutral ? "n" + Math.floor(b / 65) : Math.floor(((h + 23) % 360) / 40);
+    const key = neutral
+      ? "n" + Math.floor(b / 65)
+      : Math.floor(((h + 23) % 360) / 40);
     const weight =
       (0.012 + center ** 2) * (neutral ? 0.07 : s ** 1.3) * Math.min(1, b / 70);
     const bin = bins.get(key) || [0, 0, 0, 0];
@@ -234,7 +240,7 @@ function match() {
  ${palette.length ? "Pick a shade from your outfit" + row(palette.map((v, i) => `<button aria-label="Shade ${i + 1}" class="dot ${choice === i ? "active" : ""}" style="--c:rgb(${v})" onclick="choice=${i};render()"></button>`).join("")) : "Try a sample palette" + row(btn("Mehendi", "sample(1,4,0)") + btn("Sangeet", "sample(2,5,3)"))}
  ${row(["Matching", "Contrast"].map((s, i) => btn(s, "mode=" + i + ";render()", mode === i ? "active" : "")).join(""))}
  ${palette.length ? `<div aria-live="polite" class="best">${ids.length ? tile(ids[0]) + "<div><small>" + (mode ? "Contrast" : "Matching") + " · " + tones[ids[0]] + "</small><h3>" + names[ids[0]] + " · ₹" + price(preset(ids[0])) + "</h3>" + link("Customise this stack →", "studio/" + preset(ids[0])) + "</div>" : "No stack in this budget. Try another size or budget."}</div>` : ""}
- Size${sizing()}<label>Budget <select onchange="budget=+this.value;render()">${[675, 700, 720, 1500].map((b) => "<option " + (b === budget ? "selected" : "") + ' value="' + b + '">Under ₹' + (b + 1) + "</option>").join("")}</select></label></div></div>
+ ${palette.length ? row(link("Style for my occasion", "stylist", "btn solid") + (ids.length ? link("Try on", "try/" + preset(ids[0]), "btn") : "")) : ""} Size${sizing()}<label>Budget <select onchange="budget=+this.value;render()">${[675, 700, 720, 1500].map((b) => "<option " + (b === budget ? "selected" : "") + ' value="' + b + '">Under ₹' + (b + 1) + "</option>").join("")}</select></label></div></div>
  ${palette.length ? "<h3>Your closest available stacks</h3>" + (ids.length ? cards(ids.slice(0, 3)) : "No match available. Try another size or budget.") : ""}</section>`;
 }
 function sample(...ids) {
@@ -286,29 +292,7 @@ function studio() {
  ${s ? "Selected " + (selected + 1) + " / " + s.length + " · " + labels[s[selected]] + row(btn("←", "change('move',-1)") + btn("→", "change('move',1)") + btn("Remove", "change('remove')") + btn("Clear", "change('reset')")) : ""}</div>
  <div>${/[0-5]/.test(s) ? "Change all glass bangles" + row(colors.map((c, i) => `<button class="dot" style="--c:${c}" aria-label="Recolour ${tones[i]}" title="${tones[i]}" onclick="change('recolour',${i})"></button>`).join("")) : ""}Tap to add a piece${row(labels.map((l, i) => btn(`<span style="color:${inks[i]}">●</span> ${l} ₹${price(String(i))}`, "change('add'," + i + ")", "small")).join(""))}
  <p class="small">Select a ring in the preview. Use the arrows to move it. Include at least one glass bangle.</p>${sizing()}
- ${/[0-5]/.test(s) ? row(buy(s) + btn(db.saved.includes(s) ? "♥ Saved" : "♡ Save", `favorite('${s}')`) + btn("Copy link", "share()")) : ""}</div></div></section>`;
-}
-function checkout() {
-  let stock = db.stock.map((a) => a.slice());
-  for (let { s, z } of db.bag)
-    if (needs(s).some((q, i) => (stock[z][i] -= q) < 0))
-      return tell(
-        "Insufficient glass stock. Remove a set or update inventory.",
-      );
-  db.stock = stock;
-  db.orders.unshift(
-    ...db.bag.map(({ s, z }) => ({
-      s,
-      z,
-      id: crypto.randomUUID().slice(0, 8),
-      date: new Date().toISOString().slice(0, 10),
-      stage: 0,
-    })),
-  );
-  db.bag = [];
-  save();
-  location.hash = "orders";
-  tell("Demo order placed · No payment taken");
+ ${/[0-5]/.test(s) ? row(buy(s) + link("Virtual try-on", "try/" + s, "btn") + btn(db.saved.includes(s) ? "♥ Saved" : "♡ Save", `favorite('${s}')`) + btn("Copy link", "share()")) : ""}</div></div></section>`;
 }
 function list(saved) {
   let items = saved ? db.saved.map((s) => ({ s, z: size })) : db.bag;
@@ -326,11 +310,17 @@ function list(saved) {
           ? ""
           : row(
               btn(
-                "Place demo order · ₹" +
+                (workshop?.live && workshop?.signed
+                  ? "Reserve order · ₹"
+                  : "Place demo order · ₹") +
                   items.reduce((a, x) => a + price(x.s), 0),
                 "checkout()",
                 "solid",
-              ) + "No payment or shipping",
+              ) +
+                (workshop?.live && workshop?.signed
+                  ? "Payment on order page"
+                  : "No payment or shipping") +
+                reloadShop(),
             ))
       : "<p>Nothing here yet.</p>") +
     link("Browse collection", "collection") +
@@ -340,18 +330,24 @@ function list(saved) {
 const steps = ["Received", "In production", "Ready"];
 function passport(o) {
   let qr = qrcode(0, "M");
+  const url = o.payment
+    ? location.origin + "/?shop=" + workshop.shop + "#record/" + o.id
+    : null;
   qr.addData(
-    location.href.split("#")[0] + "#pass/" + [o.id, o.date, o.z, o.s].join("/"),
+    url ||
+      location.href.split("#")[0] +
+        "#pass/" +
+        [o.id, o.date, o.z, o.s].join("/"),
   );
   qr.make();
-  return `<details class="panel"><summary>Craft passport · ${o.id}</summary><div class="row"><div style="width:185px">${qr.createSvgTag(4, 16)}</div><div>Sample maker · Noor Glass Workshop, Firozabad, UP<br>Order date · ${o.date} · Batch K-${o.id}<br>Glass${/[67]/.test(o.s) ? " and decorative metal spacers" : ""} · Keep dry and store separately.<p class="small">Scan for a portable demo record. Maker and batch are illustrative and unverified.</p></div></div></details>`;
+  return `<details class="panel"><summary>Craft passport · ${o.id}</summary><div class="row"><div style="width:185px">${qr.createSvgTag(4, 16)}</div><div>${o.payment ? workshop.maker : "Shared design"}, Firozabad, UP<br>Order date · ${o.date} · Batch K-${o.id}<br>Glass${/[67]/.test(o.s) ? " and decorative metal spacers" : ""} · Keep dry and store separately.<p class="small">${url ? link("Open database record", "lookup", "link").replace("#lookup", url) : "Unsigned sample record"} · Maker verification is separate.</p></div></div></details>`;
 }
 function orders(admin = false, items = db.orders) {
   return (
     items
       .map(
         (o, i) =>
-          `<div class="panel"><div class="row between"><div style="width:140px">${preview(o.s)}</div><div>${nameOf(o.s)} · Size ${sizes[o.z]} · ₹${price(o.s)}<br>${o.stage == null ? "Shared record" : steps[o.stage]}</div>${admin && o.stage < 2 ? btn(steps[o.stage + 1] + " →", "db.orders[" + i + "].stage++;save();render()") : ""}</div>${passport(o)}</div>`,
+          `<div class="panel"><div class="row between"><div style="width:140px">${preview(o.s)}</div><div>${nameOf(o.s)} · Size ${sizes[o.z]} · ₹${price(o.s)}<br>${o.stage == null ? "Shared record" : steps[o.stage]}</div>${admin && o.stage < 2 && o.payment !== "Unpaid" ? btn(steps[o.stage + 1] + " →", `advance('${o.id}')`) : ""}</div>${o.payment ? orderActions(o) : ""}${passport(o)}</div>`,
       )
       .join("") || "<p>No orders yet. Place a demo order from the bag.</p>"
   );
@@ -378,16 +374,6 @@ function parseWords() {
   $("sz").value = sizes.indexOf(z);
   tell("Review before saving · जाँच लें");
 }
-function updateStock() {
-  let q = $("qty").valueAsNumber;
-  if (!Number.isInteger(q) || q < 0 || q > 99999)
-    return tell("Enter 0 to 99,999 pieces");
-  size = +$("sz").value;
-  db.stock[size][$("tone").value] = q;
-  save();
-  render();
-  tell("Stock updated · स्टॉक बदला गया");
-}
 function artisan() {
   return `<section>${title("Noor Workshop · Demo", "कारीगर <i>Artisan desk</i>")}<p>Set stock in individual glass bangles. Decorative spacers are assumed available.</p>
  <div class="panel">हिंदी में लिखें या बोलें · Voice may use your browser’s speech service
@@ -398,8 +384,13 @@ function artisan() {
 }
 
 function render() {
+  stopFit();
   let route = location.hash.slice(1),
     m;
+  if (/^record\/[a-f0-9-]{36}$/.test(route)) {
+    readPassport(route.slice(7));
+    return;
+  }
   let routes = {
     collection: () =>
       "<section>" +
@@ -411,6 +402,7 @@ function render() {
     size: () =>
       "<section>" +
       title("Find your fit", "Size guide") +
+      link("Estimate from hand photo", "try", "btn") +
       "<p>Lay a bangle that fits flat on a ruler. Measure across the inside through the centre, excluding the glass rim.</p>" +
       sizes
         .map(
@@ -427,22 +419,30 @@ function render() {
     saved: () => list(true),
     bag: () => list(false),
     match,
-    artisan,
+    artisan: desk,
+    account,
+    wedding,
+    stylist,
     orders: () =>
       "<section>" +
-      title("On this device", "Orders & passports") +
+      row(reloadShop() + link("Account", "account")) +
+      title("Synced workshop", "Orders & passports") +
       link("Open artisan desk", "artisan") +
       orders() +
       "</section>",
   };
-  if ((m = route.match(/^set([0-5])$/))) page.innerHTML = product(+m[1]);
+  if ((m = route.match(/^try(?:\/([0-7]{1,28}))?$/))) {
+    const design = m[1] || stack.join("") || preset(0);
+    page.innerHTML = fittingRoom(design);
+    initFit(design);
+  } else if ((m = route.match(/^set([0-5])$/))) page.innerHTML = product(+m[1]);
   else if ((m = route.match(/^studio(?:\/([0-7]{0,28}))?$/))) {
     if (m[1] != null) stack = m[1].split("");
     else history.replaceState(null, "", "#studio/" + stack.join(""));
     page.innerHTML = studio();
   } else if (
     (m = route.match(
-      /^pass\/([a-f0-9]{8})\/(\d{4}-\d\d-\d\d)\/([0-3])\/([0-7]{1,28})$/,
+      /^pass\/((?:[a-f0-9]{8}|[a-f0-9-]{36}))\/(\d{4}-\d\d-\d\d)\/([0-3])\/([0-7]{1,28})$/,
     ))
   ) {
     page.innerHTML =
@@ -457,9 +457,14 @@ function render() {
 window.onhashchange = () => {
   selected = 0;
   render();
+  if (
+    !connecting &&
+    ["#orders", "#artisan", "#account"].includes(location.hash)
+  )
+    refreshShop();
   scrollTo(0, 0);
 };
 save();
 render();
 
-
+refreshShop();

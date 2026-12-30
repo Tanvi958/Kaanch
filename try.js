@@ -34,7 +34,7 @@ document.addEventListener("visibilitychange", () => {
 });
 function fittingRoom(s) {
   return `<section>${title("Virtual try-on", "On your <i>wrist</i>")}<div class="split"><div class="mirror"><canvas id="wrist" width="640" height="640" aria-label="Drag the bangles into place"></canvas><video id="feed" playsinline muted hidden></video><p id="fitmsg" role="status">Start the camera or choose a hand photo. Drag to position.</p></div><div>
- ${row(btn("Start camera", "startFit()", "solid") + '<label class="btn">Hand photo<input hidden type="file" accept="image/*" onchange="handPhoto(this.files[0])"></label>' + btn("Stop", "stopCamera()"))}
+ ${row(btn("Start camera", "startFit()", "solid") + '<label class="btn">Hand photo<input hidden type="file" accept="image/*" onchange="handPhoto(this.files[0])"></label>' + btn("Sample hand", "loadSample()") + btn("Stop", "stopCamera()"))}
  <p class="small">Show your whole hand and part of your forearm. Images stay on your device. The hand model downloads on first use.</p>
  ${row(btn("Auto track", "trackFit()") + btn("Manual", 'fitting.auto=false;fitMsg("Drag to reposition.")') + btn("Save look", "saveFit()"))}
  <label>Width <input type="range" min="50" max="180" value="100" oninput="fitting.scale=this.value/100;drawFit()"></label>
@@ -94,6 +94,37 @@ function initFit(s) {
     if (canvas.hasPointerCapture(e.pointerId)) move(e);
   };
   tintFit();
+  loadSample();
+}
+async function loadSample() {
+  const f = fitting;
+  stopCamera();
+  const sample = new Image();
+  sample.src = "assets/hand.png";
+  f.ticket = sample;
+  try {
+    await sample.decode();
+    if (fitting !== f || f.ticket !== sample) return;
+    Object.assign(f, {
+      photo: sample,
+      x: 316,
+      y: 456,
+      w: 166,
+      a: 0,
+      offset: 0,
+      scale: 1,
+      marks: [],
+      unit: null,
+      cal: false,
+    });
+    document
+      .querySelectorAll(".mirror+div input[type=range]")
+      .forEach((e) => (e.value = e.min === "50" ? 100 : 0));
+    drawFit();
+    fitMsg("Sample hand · Try a colour, or start the camera.");
+  } catch {
+    if (f === fitting) fitMsg("Start the camera or upload a hand photo.");
+  }
 }
 function tintFit(i) {
   let f = fitting;
@@ -238,7 +269,7 @@ function drawFit() {
             a = Math.atan2(y - my, x - mx) - Math.PI / 2;
           f.x = x + 0.21 * (x - mx);
           f.y = y + 0.21 * (y - my);
-          f.w = span * 1.23;
+          f.w = span * 1.14;
           f.a = a;
           fitMsg("Wrist detected · Drag for manual placement");
           if (f.unit) {

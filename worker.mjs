@@ -61,6 +61,7 @@ async function api(request, env, url) {
     maker: state.maker,
     verified,
     live,
+    images: state.images || [],
     orders: state.orders
       .filter((o) => owner || o.customer === actor)
       .map(({ customer, link, ...o }) => ({ ...o, mine: customer === actor })),
@@ -73,8 +74,19 @@ async function api(request, env, url) {
   )
     return json({ error: "Invalid request" }, 403);
   const body = await request.text();
-  if (body.length > 8192) return json({ error: "Request too large" }, 413);
-  const { op, z, c, q, items, id, revision, maker } = JSON.parse(body);
+  if (body.length > 116000) return json({ error: "Request too large" }, 413);
+  const {
+    op,
+    z,
+    c,
+    q,
+    items,
+    id,
+    revision,
+    maker,
+    url: urlData,
+    s: design,
+  } = JSON.parse(body);
   if (!owner && !["order", "payment", "check"].includes(op))
     return json({ error: "Workshop access required" }, 403);
   if (revision !== record.revision)
@@ -89,7 +101,33 @@ async function api(request, env, url) {
     /^[\p{L}\p{M}0-9 .-]{2,50}$/u.test(maker)
   )
     state.maker = maker;
-  else if (op === "order") {
+  else if (op === "publishPhoto") {
+    const images = (state.images ??= []);
+    if (images.length >= 6)
+      return json({ error: "Remove a photo before adding another." }, 400);
+    if (
+      typeof urlData !== "string" ||
+      urlData.length > 115000 ||
+      !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(urlData) ||
+      typeof design !== "string" ||
+      !/^[0-7]{1,28}$/.test(design) ||
+      !/[0-5]/.test(design)
+    )
+      return json({ error: "Check the design and image." }, 400);
+    let jpg;
+    try {
+      jpg = atob(urlData.slice(23));
+    } catch {
+      return json({ error: "Invalid photo." }, 400);
+    }
+    if (jpg.length < 120 || !jpg.endsWith("\xff\xd9"))
+      return json({ error: "Invalid JPEG." }, 400);
+    images.unshift({ id: uid(), s: design, url: urlData });
+  } else if (op === "removePhoto") {
+    if (!state.images?.some((p) => p.id === id))
+      return json({ error: "Photo missing" }, 404);
+    state.images = state.images.filter((p) => p.id !== id);
+  } else if (op === "order") {
     if (
       !Array.isArray(items) ||
       !items.length ||

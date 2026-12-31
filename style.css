@@ -1006,3 +1006,5 @@ option {
 }
 @media(max-width:740px){header .icons{gap:7px}header .logo{font-size:23px;letter-spacing:.05em}header{gap:7px}header .icons a{gap:3px}}
 @media(max-width:374px){header .icons{gap:4px}header .logo{font-size:20px}header .icons a[href="#account"]{font-size:11px}}
+
+.kadaArt{display:flex;flex-direction:column;justify-content:center;align-items:center;aspect-ratio:1;background:radial-gradient(ellipse at 30% 20%,#59351d,#1a0d05 85%);border-radius:20px;overflow:hidden}.kadaArt img{display:block;width:62%;margin:-2% 0}.kadaArt img:first-child{z-index:5}.kadaArt img:nth-child(2){z-index:4}.kadaArt img:nth-child(3){z-index:3}.kadaArt img:nth-child(4){z-index:2}#publishPreview:empty{display:none}

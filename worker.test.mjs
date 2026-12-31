@@ -116,3 +116,34 @@ test("mock payment link and server-side amount confirmation", async () => {
     global.fetch = original;
   }
 });
+test("workshop photo publishing, access and removal", async () => {
+  const { shop } = await call("photo-maker");
+  const payload = {
+    op: "publishPhoto",
+    revision: 0,
+    s: "71111117",
+    url:
+      "data:image/jpeg;base64," +
+      Buffer.from([255, 216, 255, ...Array(130).fill(1), 255, 217]).toString(
+        "base64",
+      ),
+  };
+  assert.equal((await call("other", shop, payload)).status, 403);
+  assert.equal(
+    (await call("photo-maker", shop, { ...payload, url: "invalid" })).status,
+    400,
+  );
+  const published = await call("photo-maker", shop, payload);
+  assert.equal(published.images.length, 1);
+  assert.equal((await call("buyer", shop)).images[0].s, payload.s);
+  assert.equal(
+    (
+      await call("photo-maker", shop, {
+        op: "removePhoto",
+        revision: 1,
+        id: published.images[0].id,
+      })
+    ).images.length,
+    0,
+  );
+});

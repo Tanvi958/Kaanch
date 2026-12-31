@@ -50,7 +50,9 @@ const preset = (i) =>
 const price = (s) =>
   [...s].reduce((a, x) => a + [36, 38, 34, 40, 39, 37, 79, 99][x], 0);
 const nameOf = (s) =>
-  names[colors.findIndex((_, i) => preset(i) == s)] || "Signature stack";
+  kadas.find((k) => k[1] === s)?.[0] ||
+  names[colors.findIndex((_, i) => preset(i) == s)] ||
+  "Signature stack";
 const needs = (s) => colors.map((_, i) => s.split(i).length - 1);
 function available(s, z = size) {
   return needs(s).every((q, i) => q <= db.stock[z][i]);
@@ -99,8 +101,107 @@ const flower =
       `<g transform="rotate(${i * 11.25})"><path d="M0 0Q-18 59 0 100Q18 59 0 0M0 0Q-12 49 0 84Q12 49 0 0"/><circle cy="91" r="2"/></g>`,
   ).join("") +
   "</svg>";
+const kadas = [
+  ["Double border", "6600000066", "border", "ruby"],
+  ["Stone duo", "71111117", "stone", "panna"],
+  ["Rose court", "6722222276", "border", "rose"],
+];
+function kadaShelf() {
+  return (
+    '<div class="kicker">Kade · कड़े</div><h3>Choose a kada design</h3><div class="grid">' +
+    kadas
+      .map(
+        ([name, s, edge, tint]) =>
+          `<article><a href="#studio/${s}"><div class="kadaArt"><img alt="" src="assets/${edge}.webp">${s.length === 10 ? `<img alt="" src="assets/${s[1] == 6 ? "border" : "stone"}.webp">` : ""}<img alt="" src="assets/glass${tint === "ruby" ? "" : "-" + tint}.webp">${s.length === 10 ? `<img alt="" src="assets/${s[1] == 6 ? "border" : "stone"}.webp">` : ""}<img alt="" src="assets/${edge}.webp"></div><h3>${name} ↗</h3>${s.length} pieces · ₹${price(s)}</a></article>`,
+      )
+      .join("") +
+    '</div><p class="small">Style references. Open a design for the exact piece layout.</p>'
+  );
+}
+function references() {
+  return (
+    '<div class="row">' +
+    link("Kada designs →", "kade", "btn") +
+    '<label class="btn">Upload bangle photo<input id="bangleFile" hidden type="file" accept="image/*" onchange="readBangle(this.files[0])"></label></div>'
+  );
+}
+let bangleMode = false;
+async function readBangle(f) {
+  if (!f) return;
+  const old = photo;
+  await upload(f, true);
+  if (photo !== old) location.hash = "match";
+}
+function workshopPhotos(edit = false) {
+  const images = workshop?.images || [];
+  if (!edit && !images.length) return "";
+  return (
+    "<h3>Workshop photos</h3>" +
+    (edit
+      ? `<p>Share a bangle or kada photo with customers of this storefront. Choose the design it shows. Up to six photos.</p>
+ <div class="row"><select aria-label="Design in photo" id="photoStack">${[...names.map((n, i) => [n, preset(i)]), ...kadas].map(([name, s]) => '<option value="' + s + '">' + name + "</option>").join("")}</select>
+ <label class="btn">Upload bangle photo<input id="makerFile" hidden type="file" accept="image/*" onchange="stagePhoto(this.files[0])"></label></div><div id="publishPreview" class="row"></div>`
+      : "") +
+    '<div class="grid">' +
+    images
+      .map(
+        ({ url, s, id }) =>
+          `<article><a href="#studio/${s}"><img style="border-radius:18px;height:235px;object-fit:contain;background:#180e09" src="${url}" alt="${nameOf(s)}"><h3>${nameOf(s)} ↗</h3>₹${price(s)}</a>${edit ? btn("Remove photo", "removePhoto('" + id + "')") : ""}</article>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+async function stagePhoto(file) {
+  const panel = $("publishPreview");
+  if (!file) return;
+  panel.replaceChildren();
+  try {
+    if (file.size > 20000000) throw Error();
+    const img = await createImageBitmap(file),
+      canvas = document.createElement("canvas");
+    const factor = Math.min(1, 640 / Math.max(img.width, img.height));
+    canvas.width = Math.max(1, Math.round(img.width * factor));
+    canvas.height = Math.max(1, Math.round(img.height * factor));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#20140b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.close();
+    let url;
+    for (let q of [0.84, 0.68, 0.45, 0.3]) {
+      url = canvas.toDataURL("image/jpeg", q);
+      if (url.length <= 115000) break;
+    }
+    if (url.length > 115000) throw Error();
+    const pic = new Image();
+    pic.src = url;
+    pic.alt = "Upload preview";
+    pic.style = "width:164px;height:160px;object-fit:contain";
+    const publish = document.createElement("button");
+    publish.className = "solid";
+    publish.textContent = "Publish to collection";
+    publish.onclick = async () => {
+      publish.disabled = true;
+      if (await sync("publishPhoto", { url, s: $("photoStack").value })) {
+        render();
+        tell("Photo published");
+      } else publish.disabled = false;
+    };
+    panel.replaceChildren(pic, publish);
+  } catch {
+    tell("Choose a smaller JPG, PNG or WebP image under 20 MB.");
+  }
+}
+async function removePhoto(id) {
+  if (await sync("removePhoto", { id })) render();
+}
+
 function home() {
-  return cinema()+`<section><div class="row between"><div>${title("The colour edit", "Signature <i>stacks</i>")}</div>${link("View collection →", "collection")}</div>${cards([0, 1, 2])}<div class="panel row between"><div><h3>When a colour runs short</h3>Compare replacement colours and review the new price before ordering.</div>${link("Explore the stock example", "shortage", "btn solid")}</div></section>`;
+  return (
+    cinema() +
+    `<section><div class="row between"><div>${title("The colour edit", "Signature <i>stacks</i>")}</div>${link("View collection →", "collection")}</div>${cards([0, 1, 2])}<div class="panel row between"><div><h3>When a colour runs short</h3>Compare replacement colours and review the new price before ordering.</div>${link("Explore the stock example", "shortage", "btn solid")}</div></section>`
+  );
 }
 function buy(s) {
   if (!available(s)) return stockAction(s);
@@ -207,7 +308,7 @@ const rgb = (h) =>
     .slice(1)
     .match(/../g)
     .map((x) => parseInt(x, 16));
-async function upload(f) {
+async function upload(f, isBangle = false) {
   if (!f) return;
   let img = new Image();
   img.src = URL.createObjectURL(f);
@@ -221,6 +322,7 @@ async function upload(f) {
     choice = 0;
     URL.revokeObjectURL(photo);
     photo = img.src;
+    bangleMode = isBangle;
     render();
   } catch {
     tell("Choose a readable JPG or PNG photo.");
@@ -233,8 +335,8 @@ function match() {
     .map((_, i) => i)
     .filter((i) => available(preset(i)) && price(preset(i)) <= budget)
     .sort((a, b) => rank(a) - rank(b));
-  return `<section>${title("Personal colour studio", "Rang<i>Match</i>")}<div class="split"><div class="preview">${photo ? `<div class="picker"><img alt="Your outfit" onclick="pickFabric(event)" src="${photo}">${picked && choice === palette.length - 1 ? `<b style="left:${100 * picked.x}%;top:${100 * picked.y}%"></b>` : ""}</div><p>Tap the fabric to pick its exact shade.</p>` : "<h3>Choose an outfit photo</h3>"}<label class="btn solid">Upload photo<input hidden type="file" accept="image/*" onchange="upload(this.files[0])"></label><p class="small">Your photo stays in this browser.</p></div><div>
- ${palette.length ? "Pick a shade from your outfit" + row(palette.map((v, i) => `<button aria-label="Shade ${i + 1}" class="dot ${choice === i ? "active" : ""}" style="--c:rgb(${v})" onclick="choice=${i};render()"></button>`).join("")) : "Try a sample palette" + row(btn("Mehendi", "sample(1,4,0)") + btn("Sangeet", "sample(2,5,3)"))}
+  return `<section>${title("Personal colour studio", "Rang<i>Match</i>")}<div class="split"><div class="preview">${photo ? `<div class="picker"><img alt="Colour reference" onclick="pickFabric(event)" src="${photo}">${picked && choice === palette.length - 1 ? `<b style="left:${100 * picked.x}%;top:${100 * picked.y}%"></b>` : ""}</div><p>${bangleMode ? "Tap a bangle to sample its colour." : "Tap the fabric to pick its exact shade."}</p>` : "<h3>Choose an outfit photo</h3>"}<label class="btn solid">Upload outfit photo<input hidden type="file" accept="image/*" onchange="upload(this.files[0])"></label> <label class="btn">Upload bangle photo<input id="matchBangle" hidden type="file" accept="image/*" onchange="readBangle(this.files[0])"></label><p class="small">Your photo stays in this browser.</p></div><div>
+ ${palette.length ? (bangleMode ? "Pick a shade from your bangles" : "Pick a shade from your outfit") + row(palette.map((v, i) => `<button aria-label="Shade ${i + 1}" class="dot ${choice === i ? "active" : ""}" style="--c:rgb(${v})" onclick="choice=${i};render()"></button>`).join("")) : "Try a sample palette" + row(btn("Mehendi", "sample(1,4,0)") + btn("Sangeet", "sample(2,5,3)"))}
  ${row(["Matching", "Contrast"].map((s, i) => btn(s, "mode=" + i + ";render()", mode === i ? "active" : "")).join(""))}
  ${palette.length ? `<div aria-live="polite" class="best">${ids.length ? tile(ids[0]) + "<div><small>" + (mode ? "Contrast" : "Matching") + " · " + tones[ids[0]] + "</small><h3>" + names[ids[0]] + " · ₹" + price(preset(ids[0])) + "</h3>" + link("Customise this stack →", "studio/" + preset(ids[0])) + "</div>" : "No stack in this budget. Try another size or budget."}</div>` : ""}
  ${palette.length ? row(link("Style for my occasion", "stylist", "btn solid") + (ids.length ? link("Try on", "try/" + preset(ids[0]), "btn") : "")) : ""} Size${sizing()}<label>Budget <select onchange="budget=+this.value;render()">${[675, 700, 720, 1500].map((b) => "<option " + (b === budget ? "selected" : "") + ' value="' + b + '">Under ₹' + (b + 1) + "</option>").join("")}</select></label></div></div>
@@ -285,7 +387,7 @@ async function share() {
 }
 function studio() {
   let s = stack.join("");
-  return `<section>${title("Made by you", "Design <i>studio</i>")}<div class="split"><div class="preview">${s ? preview(s, true) : "<h3>Start with a colour</h3>"}
+  return `<section>${title("Made by you", "Design <i>studio</i>")}${references()}<div class="split"><div class="preview">${s ? preview(s, true) : "<h3>Start with a colour</h3>"}
  ${s ? "Selected " + (selected + 1) + " / " + s.length + " · " + labels[s[selected]] + row(btn("←", "change('move',-1)") + btn("→", "change('move',1)") + btn("Remove", "change('remove')") + btn("Clear", "change('reset')")) : ""}</div>
  <div>${/[0-5]/.test(s) ? "Change all glass bangles" + row(colors.map((c, i) => `<button class="dot" style="--c:${c}" aria-label="Recolour ${tones[i]}" title="${tones[i]}" onclick="change('recolour',${i})"></button>`).join("")) : ""}Tap to add a piece${row(labels.map((l, i) => btn(`<span style="color:${inks[i]}">●</span> ${l} ₹${price(String(i))}`, "change('add'," + i + ")", "small")).join(""))}
  <p class="small">Select a ring in the preview. Use the arrows to move it. Include at least one glass bangle.</p>${sizing()}
@@ -306,7 +408,8 @@ function list(saved) {
           .join("") +
         (saved
           ? ""
-          : conflict || row(
+          : conflict ||
+            row(
               btn(
                 (workshop?.live && workshop?.signed
                   ? "Reserve order · ₹"
@@ -377,7 +480,7 @@ function artisan() {
  <div class="panel">हिंदी में लिखें या बोलें · Voice may use your browser’s speech service
  ${row('<input id="words" aria-label="Stock statement" value="लाल 5 दर्जन साइज़ दो चार">' + btn("बोलें · Speak", "dictation()") + btn("Review", "parseWords()"))}
  ${row('<select aria-label="Colour" id="tone">' + tones.map((t, i) => `<option value="${i}">${t} · ${["लाल", "हरा", "गुलाबी", "नीला", "सुनहरा", "बैंगनी"][i]}</option>`).join("") + '</select><select aria-label="Size" id="sz">' + sizes.map((t, i) => `<option value="${i}" ${i === size ? "selected" : ""}>${t}</option>`).join("") + '</select><input id="qty" type="number" placeholder="Pieces · संख्या">' + btn("Set stock · सहेजें", "updateStock()", "solid"))}</div>
- <h3>Stock & demand · स्टॉक</h3>${sizing()}${tones.map((t, i) => `${t} · ${db.stock[size][i]} available · ${db.orders.reduce((a, o) => a + (o.z === size ? needs(o.s)[i] : 0), 0)} ordered<br>`).join("")}
+ ${workshopPhotos(true)}<h3>Stock & demand · स्टॉक</h3>${sizing()}${tones.map((t, i) => `${t} · ${db.stock[size][i]} available · ${db.orders.reduce((a, o) => a + (o.z === size ? needs(o.s)[i] : 0), 0)} ordered<br>`).join("")}
  <h3>Orders · ऑर्डर</h3>${orders(true)}</section>`;
 }
 
@@ -396,9 +499,12 @@ function render() {
   }
   let routes = {
     shortage: challenge,
+    kade: () => "<section>" + kadaShelf() + references() + "</section>",
     collection: () =>
       "<section>" +
       title("Firozabad · Glass & gold tones", "The <i>collection</i>") +
+      references() +
+      workshopPhotos() +
       cards([0, 1, 2, 3, 4, 5]) +
       "</section>",
     craft: () =>

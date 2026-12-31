@@ -51,4 +51,21 @@ The deployed version runs on ChatGPT Sites with a Cloudflare Worker and D1 bindi
 
 ## Cinematic homepage
 
-The six generated references in `photos/` are illustrations. The site serves WebP layers and a vector wordmark from `assets/`. Panna and Gulabi use recoloured glass. The scroll sequence changes viewpoint to show the two borders, two glass groups and stone-set centrepiece. Reduced motion and short windows show a static breakdown. The recorded demo predates the homepage update.
+The six generated references in `photos/` are illustrations. The site serves WebP layers and a vector wordmark from `assets/`. Panna and Gulabi use recoloured glass. The scroll sequence changes viewpoint to show the two borders, two glass groups and stone-set centrepiece. Reduced motion and short windows show a static breakdown. The 2 min 30 s captioned walkthrough uses the published demo workshop. The guest checkout records an order without charging money.
+
+
+## Jury walkthrough
+
+[Watch in your browser](https://kaanch-firozabad.dampcaramel1024.chatgpt.site/KAANCH-demo.mp4) · [Download the full-quality MP4](https://raw.githubusercontent.com/Tanvi958/Kaanch/main/KAANCH-demo.mp4)
+
+- **00:00** Explore the cinematic bangle stack in two lighting modes.
+- **00:19** Open the collection and compare three kada designs.
+- **00:32** Upload a bangle reference, sample a shade and compare an outfit with contrasting recommendations.
+- **00:49** Try the local stylist, edit the stack and preview it on a sample hand.
+- **01:18** Explore the wedding box, publish a workshop photo and review a Hindi inventory update.
+- **01:36** Compare the original and revised order, approve the price change and open the QR passport.
+- **02:01** Follow workshop fulfilment and check the customer's updated record.
+
+### Photo privacy and catalogue limits
+
+Outfit and bangle references in RangMatch stay in the browser. To add a storefront image, open the Artisan desk, choose the matching design under Workshop photos, upload a photo you have permission to share, review the preview and select Publish to collection. Each workshop can publish up to six compressed JPEG images. Anyone with its storefront link can view them. Only the workshop owner can add or remove images. Kade are editable arrangements of the existing glass, border and stone components. Decorative pieces are assumed available in this pilot.

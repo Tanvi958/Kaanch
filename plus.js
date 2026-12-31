@@ -87,10 +87,11 @@ async function pay(id, op) {
 }
 const reloadShop = () => btn("Refresh workshop", "refreshShop()", "small");
 function account() {
+  const guestOnly=location.hostname.endsWith('.onrender.com')||location.hostname==='localhost';
   let w = workshop;
   return `<section>${title("Customer & artisan access", "My <i>KAANCH</i>")}
- <p>${w?.signed ? "Signed in with ChatGPT. Your orders follow this account." : "Guest orders belong to this browser. Sign in before ordering to access your account from another device. Guest orders stay separate."}</p>
- ${row('<a class="btn solid" target="_top" href="/' + (w?.signed ? "signout" : "signin") + "-with-chatgpt?return_to=" + encodeURIComponent(location.pathname + location.search + "#account") + '">' + (w?.signed ? "Sign out" : "Sign in with ChatGPT") + "</a>" + reloadShop())}
+ <p>${guestOnly?"Your demo orders belong to this browser. Keep this browser’s site data to revisit your workshop.":w?.signed ? "Signed in with ChatGPT. Your orders follow this account." : "Guest orders belong to this browser. Sign in before ordering to access your account from another device. Guest orders stay separate."}</p>
+ ${guestOnly?row(reloadShop()):row('<a class="btn solid" target="_top" href="/' + (w?.signed ? "signout" : "signin") + "-with-chatgpt?return_to=" + encodeURIComponent(location.pathname + location.search + "#account") + '">' + (w?.signed ? "Sign out" : "Sign in with ChatGPT") + "</a>" + reloadShop())}
  ${
    w
      ? `<div class="panel"><h3>${w.maker}</h3>${w.verified ? "Verified workshop" : "Unverified workshop · pilot"} · ${w.owner ? "Workshop owner" : "Customer"}${row(link("My orders", "orders", "btn") + (w.owner ? link("Artisan desk", "artisan", "btn") : '<a class="btn" href="/#artisan">My own workshop</a>'))}

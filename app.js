@@ -100,11 +100,7 @@ const flower =
   ).join("") +
   "</svg>";
 function home() {
-  return `<div class="hero"><div class="intro">${flower}<div class="kicker">The Firozabad collection</div>
-<h1>Glass bangles,<br><i>your way.</i></h1><p>Match your outfit or design your own stack with the colours of Firozabad’s glass workshops.</p>
-${row(link('<svg class="spark" viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4ZM19 1V9M15 5H23"/></svg> Match my outfit', "match", "btn solid") + link("Design a stack　→", "studio", "btn"))}</div>
-<div class="photo ${slide ? "tile" : ""}" style="${slide ? "aspect-ratio:auto;--x:" + slide * 50 + "%;--y:0%" : ""}"><div class="caption">${link(names[slide] + " ↗", "set" + slide, "")}<div>0${slide + 1} / 03　 ${btn("←", "slide=(slide+2)%3;render()")} ${btn("→", "slide=(slide+1)%3;render()")}</div></div></div></div>
-<section><div class="row between"><div>${title("The colour edit", "Signature <i>stacks</i>")}</div>${link("View collection →", "collection")}</div>${cards([0, 1, 2])}<div class="panel row between"><div><h3>When a colour runs short</h3>Compare replacement colours and review the new price before ordering.</div>${link("Explore the stock example", "shortage", "btn solid")}</div></section>`;
+  return cinema()+`<section><div class="row between"><div>${title("The colour edit", "Signature <i>stacks</i>")}</div>${link("View collection →", "collection")}</div>${cards([0, 1, 2])}<div class="panel row between"><div><h3>When a colour runs short</h3>Compare replacement colours and review the new price before ordering.</div>${link("Explore the stock example", "shortage", "btn solid")}</div></section>`;
 }
 function buy(s) {
   if (!available(s)) return stockAction(s);
@@ -386,6 +382,7 @@ function artisan() {
 }
 
 function render() {
+  stopScene();
   stopFit();
   let route = location.hash.slice(1),
     m;
@@ -460,6 +457,7 @@ function render() {
     page.querySelector("details").open = true;
   } else
     page.innerHTML = Object.hasOwn(routes, route) ? routes[route]() : home();
+  if ($("cinema")) startScene();
 }
 window.onhashchange = () => {
   selected = 0;

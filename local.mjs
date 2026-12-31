@@ -28,6 +28,8 @@ const types = {
   ".js": "text/javascript",
   ".html": "text/html",
   ".css": "text/css",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
   ".png": "image/png",
   ".woff2": "font/woff2",
   ".mp4": "video/mp4",
@@ -54,7 +56,7 @@ const server = createServer(async (req, res) => {
     }
     let file = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
     if (
-      !/^(index\.html|style\.css|(?:app|plus|try|voice|glass)\.js|KAANCH-demo\.mp4|assets\/[a-zA-Z0-9_.-]+)$/.test(
+      !/^(index\.html|(?:style|cinema)\.css|(?:app|plus|try|voice|glass|cinema)\.js|KAANCH-demo\.mp4|assets\/[a-zA-Z0-9_.-]+)$/.test(
         file,
       )
     )

@@ -48,3 +48,7 @@ The deployed version runs on ChatGPT Sites with a Cloudflare Worker and D1 bindi
 - [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js) 0.10.22-rc.20250304 and Google Hand Landmarker float16 v1. [Razorpay Payment Links](https://razorpay.com/docs/payments/payment-links/apis/).
 - [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, MIT. [Manrope](https://fontsource.org/fonts/manrope) and [Cormorant Garamond](https://fontsource.org/fonts/cormorant-garamond) via Fontsource, OFL licences in assets.
 - Canvas, SVG, Web Speech, MediaDevices, Clipboard, Web Storage, crypto.randomUUID, D1 and Sites identity. Development with Codex, Antigravity (stock parser), OpenAI image generation, Prettier, Playwright and FFmpeg.
+
+## Cinematic homepage
+
+The six generated references in `photos/` are illustrations. The site serves WebP layers and a vector wordmark from `assets/`. Panna and Gulabi use recoloured glass. The scroll sequence changes viewpoint to show the two borders, two glass groups and stone-set centrepiece. Reduced motion and short windows show a static breakdown. The recorded demo predates the homepage update.

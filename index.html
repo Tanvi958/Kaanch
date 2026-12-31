@@ -6,10 +6,11 @@
   />
   <title>KAANCH — Glass bangles of Firozabad</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cinema.css" />
   <script>
     document.documentElement.classList.toggle(
       "night",
-      localStorage.kaanchTheme === "night",
+      localStorage.kaanchTheme !== "day",
     );
   </script>
   <body>
@@ -58,6 +59,7 @@
     <script src="try.js"></script>
     <script src="plus.js"></script>
     <script src="glass.js"></script>
+    <script src="cinema.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

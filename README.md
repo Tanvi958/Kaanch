@@ -1,6 +1,6 @@
 # KAANCH • Firozabad glass bangle studio
 
-[Open the live app](https://kaanch-firozabad.onrender.com/) · [Presentation](presentation/) · [Demo video](KAANCH-demo.mp4)
+[Open the live app](https://kaanch-firozabad.onrender.com/) · [Pitch deck](presentation/KAANCH-Pitch.pptx) · [Three-page abstract](presentation/KAANCH-Abstract.pdf) · [Narrated demo](https://kaanch-firozabad.onrender.com/KAANCH-demo.mp4)
 
 Hack Uttar Pradesh · ODOP & Cultural Heritage Tech
 
@@ -22,11 +22,11 @@ flowchart LR
  Photo --> Palette --> Stylist --> Studio
  Studio --> TryOn
  Camera --> HandLandmarker --> TryOn
- Studio --> Bag --> Worker
- Account --> Worker
- Worker --> D1
- Artisan --> Worker
- QR --> Worker
+ Studio --> Bag --> Render[Render Node.js server]
+ Account --> Render
+ Artisan --> Render
+ QR --> Render
+ Render --> Worker[Cloudflare Worker] --> D1[(D1 database)]
 ```
 
 - Client-side hue clustering on a 128 × 128 sample weights the central drape. Tap sampling takes the channel medians of a 5 × 5 patch. Lighting and backgrounds affect results.

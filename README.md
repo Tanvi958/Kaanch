@@ -1,6 +1,6 @@
 # KAANCH • Firozabad glass bangle studio
 
-[Open the live app](https://kaanch-firozabad.dampcaramel1024.chatgpt.site/) · [Presentation](presentation/) · [Demo video](KAANCH-demo.mp4)
+[Open the live app](https://kaanch-firozabad.onrender.com/) · [Presentation](presentation/) · [Demo video](KAANCH-demo.mp4)
 
 Hack Uttar Pradesh · ODOP & Cultural Heritage Tech
 
@@ -8,7 +8,7 @@ A customer can match an outfit, personalise a bangle stack and preview it on a w
 
 ## Try it
 
-1. Open [RangMatch](https://kaanch-firozabad.dampcaramel1024.chatgpt.site/#match). Try Mehendi or upload an outfit. Tap the fabric for a local colour sample. Select matching or contrast.
+1. Open [RangMatch](https://kaanch-firozabad.onrender.com/#match). Try Mehendi or upload an outfit. Tap the fabric for a local colour sample. Select matching or contrast.
 2. Choose Style for my occasion. Change the event, finish, size or budget, then try on the recommendation. Give camera access only if desired. A hand photo works too. Show the full hand and part of the arm. Drag for manual placement.
 3. In Design Studio, move pieces and change glass colours. Copy the link or add the design to your bag. Wedding Box combines multiple sizes.
 4. Place a demo order. Check the order and open its database passport. The QR reveals design, status, size, date and workshop to anyone with the link. It does not authenticate physical goods.
@@ -51,12 +51,12 @@ The deployed version runs on ChatGPT Sites with a Cloudflare Worker and D1 bindi
 
 ## Cinematic homepage
 
-The six generated references in `photos/` are illustrations. The site serves WebP layers and a vector wordmark from `assets/`. Panna and Gulabi use recoloured glass. The scroll sequence changes viewpoint to show the two borders, two glass groups and stone-set centrepiece. Reduced motion and short windows show a static breakdown. The 2 min 30 s captioned walkthrough uses the published demo workshop. The guest checkout records an order without charging money.
+The six generated references in `photos/` are illustrations. The site serves WebP layers and a vector wordmark from `assets/`. Panna and Gulabi use recoloured glass. The scroll sequence changes viewpoint to show the two borders, two glass groups and stone-set centrepiece. Reduced motion and short windows show a static breakdown. The 2 min 30 s narrated and captioned walkthrough uses the published demo workshop. The guest checkout records an order without charging money.
 
 
 ## Jury walkthrough
 
-[Watch in your browser](https://kaanch-firozabad.dampcaramel1024.chatgpt.site/KAANCH-demo.mp4) · [Download the full-quality MP4](https://raw.githubusercontent.com/Tanvi958/Kaanch/main/KAANCH-demo.mp4)
+[Watch in your browser](https://kaanch-firozabad.onrender.com/KAANCH-demo.mp4) · [Download the full-quality MP4](https://raw.githubusercontent.com/Tanvi958/Kaanch/main/KAANCH-demo.mp4)
 
 - **00:00** Explore the cinematic bangle stack in two lighting modes.
 - **00:19** Open the collection and compare three kada designs.
@@ -69,3 +69,9 @@ The six generated references in `photos/` are illustrations. The site serves Web
 ### Photo privacy and catalogue limits
 
 Outfit and bangle references in RangMatch stay in the browser. To add a storefront image, open the Artisan desk, choose the matching design under Workshop photos, upload a photo you have permission to share, review the preview and select Publish to collection. Each workshop can publish up to six compressed JPEG images. Anyone with its storefront link can view them. Only the workshop owner can add or remove images. Kade are editable arrangements of the existing glass, border and stone components. Decorative pieces are assumed available in this pilot.
+
+## Render deployment and pitch audio
+
+The free Singapore service runs `node server.mjs` and serves the MP4 with byte range support. The frontend uses browser guest IDs and forwards workshop requests to the existing KAANCH Worker and D1 database. The original hosted site handles ChatGPT sign-in. A sleeping free service can take time to respond on the first visit.
+
+The pitch uses an original instrumental score, locally generated female narration with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (af_heart) via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), and FFmpeg encoding. The walkthrough shows a demo purchase without a live payment.

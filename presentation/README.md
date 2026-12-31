@@ -13,5 +13,5 @@ The field trial and commission are proposals. The architecture diagram shows the
 
 ## Proposed team roles
 
-- **Tanvi Nishad, Product & UX** — Storefront, customer experience, artisan research and jury pitch.
-- **Ayush Abhinav, Engineering & AI** — Colour matching, recommendations, workshop API and deployment.
+- **Ayush Abhinav, Product & UX** — Storefront, customer experience, artisan research and jury pitch.
+- **Tanvi Nishad, Engineering & AI** — Colour matching, recommendations, workshop API and deployment.
